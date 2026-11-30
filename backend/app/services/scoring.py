@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.words import normalize_scored_word
 from app.models import (
+    ArticulationFlag,
     PhonicsMastery,
     ReadingAttempt,
     ReadingSession,
@@ -185,8 +186,13 @@ def _take_back_earlier_reads(
 
     Mirrors the forward path in `process_line_score`: a word counted toward each of its
     patterns unless it had no vocabulary row or was a sight word, and a `mastered` word was
-    also a correct one. The `max`/`min` calls only guard the table's CHECK constraints
-    against a vocabulary link added after the first read.
+    also a correct one. The one exception is an `articulation` attempt: the forward path
+    skipped the word's flagged patterns, so they have nothing to take back. The attempt
+    doesn't say which patterns those were, so they are the child's flags that already
+    existed when the attempt was saved (`flag.created_at <= attempt.created_at`). A flag
+    deleted since then can't be seen, so its count is taken back too (a known limit). The
+    `max`/`min` calls only guard the table's CHECK constraints against that, or against a
+    vocabulary link added after the first read.
     """
     earlier = session.scalars(
         select(ReadingAttempt).where(
@@ -196,6 +202,18 @@ def _take_back_earlier_reads(
     ).all()
     if not earlier:
         return
+
+    # When the child was first flagged for each pattern; only needed for articulation reads.
+    flagged_since: dict[int, datetime] = {}
+    if any(a.error_classification == "articulation" for a in earlier):
+        for pattern_id, created_at in session.execute(
+            select(ArticulationFlag.phonics_pattern_id, ArticulationFlag.created_at).where(
+                ArticulationFlag.child_id == reading_session.child_id,
+                ArticulationFlag.phonics_pattern_id.is_not(None),
+            )
+        ):
+            if pattern_id not in flagged_since or created_at < flagged_since[pattern_id]:
+                flagged_since[pattern_id] = created_at
 
     word_ids = {a.vocabulary_word_id for a in earlier if a.vocabulary_word_id is not None}
     pattern_ids_by_word: dict[int, set[int]] = {}
@@ -214,6 +232,11 @@ def _take_back_earlier_reads(
 
     for attempt in earlier:
         for pattern_id in pattern_ids_by_word.get(attempt.vocabulary_word_id, ()):
+            if attempt.error_classification == "articulation" and (
+                pattern_id in flagged_since
+                and (attempt.created_at is None or flagged_since[pattern_id] <= attempt.created_at)
+            ):
+                continue  # the first read skipped this pattern, so it added nothing to undo
             mastery = session.get(PhonicsMastery, (reading_session.child_id, pattern_id))
             if mastery is None:
                 continue
@@ -232,8 +255,12 @@ def process_line_score(
     reading_session_id: UUID,
     story_line_id: UUID,
     score_result: ScoreResult,
-) -> None:
-    """Persist a line's score and update the child's phonics mastery."""
+) -> ScoreResult:
+    """Persist a line's score and update the child's phonics mastery.
+
+    Returns the score with each wrong word labelled: `articulation` when one of its patterns
+    is flagged for this child, otherwise `unclassified`; a correct word has no label.
+    """
     reading_session = session.get(ReadingSession, reading_session_id)
     if reading_session is None:
         raise ValueError("Reading session does not exist")
@@ -262,16 +289,40 @@ def process_line_score(
         if pattern_id is not None:
             vocabulary_by_word[vocabulary_word.word][1].add(pattern_id)
 
+    # Scoring is word-level, so a pattern flag is matched against the word's vocabulary links.
+    # A flag for a phoneme only (no pattern) needs phoneme-level results, so it has no effect.
+    flagged_pattern_ids = {
+        pattern_id
+        for pattern_id in session.scalars(
+            select(ArticulationFlag.phonics_pattern_id).where(
+                ArticulationFlag.child_id == reading_session.child_id,
+                ArticulationFlag.phonics_pattern_id.is_not(None),
+            )
+        ).all()
+        if pattern_id is not None
+    }
+
     # Mastery rows touched in this call. With autoflush off, `session.get` can't see a row
     # added earlier in the same call, so a second word with the same pattern would insert a
     # duplicate (child_id, phonics_pattern_id) row.
     mastery_by_pattern: dict[int, PhonicsMastery] = {}
 
+    classified_words: list[WordScore] = []
     for word_index, word_score in enumerate(score_result.words, start=1):
         word_key = normalize_scored_word(word_score.expected_word)
         vocabulary_entry = vocabulary_by_word.get(word_key)
         vocabulary_word = vocabulary_entry[0] if vocabulary_entry else None
         pattern_ids = vocabulary_entry[1] if vocabulary_entry else set()
+
+        if word_score.status == "mastered":
+            error_classification = None
+        elif pattern_ids & flagged_pattern_ids:
+            error_classification = "articulation"
+        else:
+            error_classification = "unclassified"
+        classified_words.append(
+            word_score.model_copy(update={"error_classification": error_classification})
+        )
 
         session.add(
             ReadingAttempt(
@@ -284,6 +335,7 @@ def process_line_score(
                     vocabulary_word.vocabulary_word_id if vocabulary_word else None
                 ),
                 result_status=word_score.status,
+                error_classification=error_classification,
             )
         )
 
@@ -291,6 +343,11 @@ def process_line_score(
             continue
 
         for pattern_id in pattern_ids:
+            # A flagged articulation error must not count against decoding mastery, but a
+            # correctly read flagged word is still evidence of mastery. A skipped pattern is
+            # not stamped either: `last_practised_at` means "last time it was counted".
+            if pattern_id in flagged_pattern_ids and word_score.status != "mastered":
+                continue
             mastery = mastery_by_pattern.get(pattern_id) or session.get(
                 PhonicsMastery,
                 (reading_session.child_id, pattern_id),
@@ -313,3 +370,4 @@ def process_line_score(
             mastery.mastery_score = mastery.correct_count / mastery.attempts_count
 
     session.flush()
+    return ScoreResult(words=classified_words)

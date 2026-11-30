@@ -68,6 +68,31 @@ def test_audio_route_scores_persists_and_returns_completed_result(monkeypatch) -
     db.commit.assert_called_once_with()
 
 
+def test_audio_route_returns_the_result_process_line_score_gives_back(monkeypatch) -> None:
+    # The saved result carries each word's error_classification, so the route must send
+    # that one, not the plain Azure result it started with.
+    session_id = uuid4()
+    story_id = uuid4()
+    db = Mock()
+    db.get.return_value = ReadingSession(
+        id=session_id, child_id=uuid4(), story_id=story_id, status="in_progress"
+    )
+    db.scalar.return_value = StoryLine(id=uuid4(), story_id=story_id, line_number=1, text="Ship.")
+    azure_result = ScoreResult(words=[WordScore(expected_word="Ship.", status="shaky")])
+    saved_result = ScoreResult(
+        words=[
+            WordScore(expected_word="Ship.", status="shaky", error_classification="articulation")
+        ]
+    )
+    monkeypatch.setattr(sessions_route, "score_line_audio", Mock(return_value=azure_result))
+    monkeypatch.setattr(sessions_route, "process_line_score", Mock(return_value=saved_result))
+
+    response = _post_audio_response(db, session_id)
+
+    assert response.status_code == 200
+    assert response.json()["result"]["words"][0]["error_classification"] == "articulation"
+
+
 def _audio_route_db(session_id):
     story_id = uuid4()
     db = Mock()
