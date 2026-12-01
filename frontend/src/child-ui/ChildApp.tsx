@@ -33,6 +33,8 @@ function ChildApp({ child, onSwitchReader }: Props) {
   // The reading session the audio uploads belong to
   const [sessionId, setSessionId] = useState<string | null>(null)
   const [sessionError, setSessionError] = useState(false)
+  // True while the mic is starting, recording or uploading. Words can't be looked up then.
+  const [busy, setBusy] = useState(false)
 
   async function handleStory(newStory: Story) {
     setStory(newStory)
@@ -77,7 +79,11 @@ function ChildApp({ child, onSwitchReader }: Props) {
       <span className="reader-character" aria-hidden="true">
         {characterEmoji[story?.character ?? ''] ?? characterEmoji.default}
       </span>
-      <SentenceReader line={story?.lines[lineIndex] ?? ''} scores={scores} />
+      <SentenceReader
+        line={story?.lines[lineIndex] ?? ''}
+        scores={scores}
+        canLookUp={scores !== null && !busy}
+      />
       {sessionError && <p>We couldn't start your reading session. Try again.</p>}
       <Controls
         sessionId={sessionId}
@@ -87,6 +93,7 @@ function ChildApp({ child, onSwitchReader }: Props) {
         tried={scores !== null}
         onScored={setScores}
         onNext={handleNext}
+        onBusyChange={setBusy}
       />
     </main>
   )
