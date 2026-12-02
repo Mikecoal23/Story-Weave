@@ -8,7 +8,7 @@ from app.db.session import get_db
 from app.main import app
 from app.models import ReadingSession, Story, StoryLine
 from app.schemas.scoring import ScoreResult, WordScore
-from app.services.scoring import AudioAssessmentNotConfiguredError
+from app.services.scoring import AudioAssessmentNotConfiguredError, NoSpeechHeardError
 
 
 def _post_audio_response(db: Mock, session_id, audio_bytes: bytes = b"audio"):
@@ -104,6 +104,21 @@ def _audio_route_db(session_id):
     )
     db.scalar.return_value = StoryLine(id=uuid4(), story_id=story_id, line_number=1, text="A ship.")
     return db
+
+
+def test_audio_route_saves_nothing_when_no_speech_is_heard(monkeypatch) -> None:
+    monkeypatch.setattr(sessions_route, "score_line_audio", Mock(side_effect=NoSpeechHeardError()))
+    persist_score = Mock()
+    monkeypatch.setattr(sessions_route, "process_line_score", persist_score)
+    session_id = uuid4()
+    db = _audio_route_db(session_id)
+
+    response = _post_audio_response(db, session_id)
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "no_speech", "result": None}
+    persist_score.assert_not_called()
+    db.commit.assert_not_called()
 
 
 def test_audio_route_returns_422_for_invalid_audio(monkeypatch) -> None:

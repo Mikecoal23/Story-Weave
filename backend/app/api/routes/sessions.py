@@ -10,6 +10,7 @@ from app.models import ReadingSession, Story, StoryLine
 from app.schemas.sessions import LineAudioResponse, StartSessionRequest, StartSessionResponse
 from app.services.scoring import (
     AudioAssessmentNotConfiguredError,
+    NoSpeechHeardError,
     process_line_score,
     score_line_audio,
 )
@@ -61,6 +62,9 @@ def upload_line_audio(
 
     try:
         score_result = score_line_audio(audio_bytes, story_line.text)
+    except NoSpeechHeardError:
+        # Nothing is saved, and an earlier read of this line stays as it was
+        return LineAudioResponse(status="no_speech")
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     except TimeoutError as error:

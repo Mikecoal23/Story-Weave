@@ -31,8 +31,9 @@ export type ScoreResult = {
 }
 
 // Response from POST /sessions/{session_id}/lines/{line_number}/audio
+// 'no_speech' means nothing was heard: result is null and nothing was saved
 export type LineAudioResponse = {
-  status: 'complete'
+  status: 'complete' | 'no_speech'
   result: ScoreResult | null
 }
 
