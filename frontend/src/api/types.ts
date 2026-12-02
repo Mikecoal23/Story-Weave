@@ -39,10 +39,11 @@ export type LineAudioResponse = {
 // What the parent dashboard shows for one child, from GET /children/{child_id}/dashboard.
 // snake_case like the backend, so the response is used as it comes (no mapping).
 export type Dashboard = {
-  sessions: number // reading sessions this week
-  last_story: string | null // null until the first session
+  has_read: boolean // the child has ever had a scored word; use this, not sessions, for "hasn't read yet"
+  sessions: number // reading sessions this week (0 can mean "not this week")
+  last_story: string | null // the newest story with a scored word; null until the first reading
   working_on: string[] // pattern labels, e.g. ['sh', 'ch']
   strongest: string | null // pattern to praise; null until there is data
-  patterns: { label: string; fill: number }[] // fill is percent mastered
+  patterns: { label: string; fill: number }[] // fill is the engine's confidence, as a percent
   try_at_home: string[] // practice words
 }
