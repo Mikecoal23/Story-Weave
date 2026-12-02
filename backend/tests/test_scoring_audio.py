@@ -108,6 +108,24 @@ def test_score_line_audio_reads_the_azure_json_from_the_properties_dict(monkeypa
 
 
 @needs_ffmpeg
+def test_score_line_audio_says_no_speech_when_azure_hears_nothing(monkeypatch) -> None:
+    # It used to return every word "missed", which was saved and counted against mastery.
+    monkeypatch.setattr(settings, "azure_speech_key", "test-key")
+    monkeypatch.setattr(settings, "azure_speech_region", "test-region")
+    sdk = fake_speech_sdk("{}")
+    sdk.SpeechRecognizer.return_value.recognize_once.return_value = SimpleNamespace(
+        reason="no-match", properties={}
+    )
+    cognitiveservices = SimpleNamespace(speech=sdk)
+    monkeypatch.setitem(sys.modules, "azure", SimpleNamespace(cognitiveservices=cognitiveservices))
+    monkeypatch.setitem(sys.modules, "azure.cognitiveservices", cognitiveservices)
+    monkeypatch.setitem(sys.modules, "azure.cognitiveservices.speech", sdk)
+
+    with pytest.raises(scoring.NoSpeechHeardError):
+        scoring.score_line_audio(make_wav(1.0), "A ship.")
+
+
+@needs_ffmpeg
 def test_score_line_audio_accepts_a_short_recording_and_rejects_a_long_one(monkeypatch) -> None:
     monkeypatch.setattr(settings, "azure_speech_key", "test-key")
     monkeypatch.setattr(settings, "azure_speech_region", "test-region")
