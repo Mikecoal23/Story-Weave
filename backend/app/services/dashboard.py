@@ -54,39 +54,51 @@ def build_dashboard(db: Session, child_id: UUID) -> DashboardResponse:
         .order_by(PhonicsPattern.sequence_order)
     ).all()
 
+    last_story = _last_story_title(db, child_id)
     return DashboardResponse(
+        # The last story only counts sessions with a scored word, so it is set exactly
+        # when the child has ever read. `sessions` stays the weekly count (B3).
+        has_read=last_story is not None,
         sessions=_sessions_this_week(db, child_id),
-        last_story=_last_story_title(db, child_id),
+        last_story=last_story,
         working_on=[p.label for p in working_on_patterns],
         strongest=strongest,
+        # The engine's confidence, not the stored share, so one right read isn't 100%.
         patterns=[
-            PatternProgress(label=pattern.label, fill=round(float(mastery.mastery_score) * 100))
+            PatternProgress(
+                label=pattern.label,
+                fill=round(confidence(mastery.correct_count, mastery.attempts_count) * 100),
+            )
             for pattern, mastery in rows
         ],
         try_at_home=_practice_words(db, child_id) or _example_words(working_on_patterns),
     )
 
 
-def _sessions_this_week(db: Session, child_id: UUID) -> int:
+def _has_scored_word():
     # A session with no scored word (opened, never read) doesn't count as reading.
-    has_scored_word = exists().where(ReadingAttempt.reading_session_id == ReadingSession.id)
+    return exists().where(ReadingAttempt.reading_session_id == ReadingSession.id)
+
+
+def _sessions_this_week(db: Session, child_id: UUID) -> int:
     count = db.scalar(
         select(func.count())
         .select_from(ReadingSession)
         .where(
             ReadingSession.child_id == child_id,
             ReadingSession.started_at >= datetime.now(UTC) - WEEK,
-            has_scored_word,
+            _has_scored_word(),
         )
     )
     return count or 0
 
 
 def _last_story_title(db: Session, child_id: UUID) -> str | None:
+    """The story of the newest session with at least one scored word; None if never read."""
     return db.scalar(
         select(Story.title)
         .join(ReadingSession, ReadingSession.story_id == Story.id)
-        .where(ReadingSession.child_id == child_id)
+        .where(ReadingSession.child_id == child_id, _has_scored_word())
         .order_by(ReadingSession.started_at.desc())
         .limit(1)
     )
@@ -108,7 +120,8 @@ def _practice_words(db: Session, child_id: UUID) -> list[str]:
     for expected in expected_words:
         # Expected words keep the line's punctuation ("ship."), so strip it, but keep apostrophes.
         word = normalize_scored_word(expected)
-        if word and word not in words:
+        # One-letter words ("a", "I") aren't worth practising at home.
+        if len(word) > 1 and word not in words:
             words.append(word)
         if len(words) == MAX_PRACTICE_WORDS:
             break

@@ -87,10 +87,10 @@ function ParentDashboard({ childList, onChildrenChanged, onSwitchUser, onLogout 
             tab === 'Progress' ? (
               <>
                 <WeekSummary childName={child.name} dashboard={dashboard} />
-                {/* A child with no sessions has no real patterns or words yet, so pass empty lists */}
+                {/* A child who has never read has no real patterns or words yet, so pass empty lists */}
                 <div className="pd-grid">
-                  <PatternsInProgress patterns={dashboard.sessions === 0 ? [] : dashboard.patterns} />
-                  <TryAtHome words={dashboard.sessions === 0 ? [] : dashboard.try_at_home} />
+                  <PatternsInProgress patterns={dashboard.has_read ? dashboard.patterns : []} />
+                  <TryAtHome words={dashboard.has_read ? dashboard.try_at_home : []} />
                 </div>
               </>
             ) : (
