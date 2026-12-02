@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { uploadLineAudio } from '../api/sessions'
 import type { WordScore } from '../api/types'
+import { speak, stopAllAudio } from './audio'
 import { useRecorder } from './useRecorder'
 
 type Props = {
@@ -11,9 +12,19 @@ type Props = {
   tried: boolean // true once this line has been scored; "Hear it" waits for it so scores stay honest
   onScored: (scores: WordScore[]) => void
   onNext: () => void
+  onBusyChange: (busy: boolean) => void // true while the mic is starting, recording or uploading
 }
 
-function Controls({ sessionId, sessionFailed, lineNumber, line, tried, onScored, onNext }: Props) {
+function Controls({
+  sessionId,
+  sessionFailed,
+  lineNumber,
+  line,
+  tried,
+  onScored,
+  onNext,
+  onBusyChange,
+}: Props) {
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
 
@@ -31,7 +42,14 @@ function Controls({ sessionId, sessionFailed, lineNumber, line, tried, onScored,
     setUploading(false)
   }
 
-  const { recording, micBlocked, supported, start, stop } = useRecorder(handleAudio)
+  const { recording, starting, micBlocked, supported, start, stop } = useRecorder(handleAudio)
+
+  // Tell the reader screen when to stop word lookups. If this screen closes, it's not busy any more.
+  const busy = starting || recording || uploading
+  useEffect(() => {
+    onBusyChange(busy)
+    return () => onBusyChange(false)
+  }, [busy, onBusyChange])
 
   // Normally "Next line" waits for the child to read the line. If reading isn't possible
   // (session failed, unsupported browser, blocked mic, failed upload) it unlocks so the child isn't stuck.
@@ -44,16 +62,17 @@ function Controls({ sessionId, sessionFailed, lineNumber, line, tried, onScored,
   }
 
   function handleMic() {
-    if (recording) stop()
-    else start()
+    if (recording) {
+      stop()
+    } else {
+      stopAllAudio() // silence any word or sentence still playing, so the mic can't record it
+      void start()
+    }
   }
 
-  // Reads the line aloud with the browser's built-in voice
+  // Reads the line aloud with the browser's built-in voice, a little slower for early readers
   function hearLine() {
-    speechSynthesis.cancel() // stop any earlier line still being read
-    const utterance = new SpeechSynthesisUtterance(line)
-    utterance.rate = 0.8 // a little slower for early readers
-    speechSynthesis.speak(utterance)
+    speak(line, 0.8)
   }
 
   return (
@@ -61,15 +80,22 @@ function Controls({ sessionId, sessionFailed, lineNumber, line, tried, onScored,
       {!supported && <p>Recording isn't supported in this browser. Try Chrome, Edge or Safari.</p>}
       {micBlocked && <p>Please allow the microphone to read aloud.</p>}
       {error && <p>{error}</p>}
-      <button className="mic" onClick={handleMic} disabled={!supported || !sessionId || uploading}>
-        {uploading ? 'Checking…' : recording ? 'Listening… click to stop' : 'Click to speak'}
+      {/* Disabled while the mic is starting, so extra taps can't start a second recording */}
+      <button className="mic" onClick={handleMic} disabled={!supported || !sessionId || uploading || starting}>
+        {uploading
+          ? 'Checking…'
+          : starting
+            ? 'Getting the mic ready…'
+            : recording
+              ? 'Listening… click to stop'
+              : 'Click to speak'}
       </button>
       <footer className="bottom-bar">
-        {/* Off while recording or uploading, so the mic never scores the computer's voice */}
-        <button className="btn btn-outline" onClick={hearLine} disabled={!tried || recording || uploading}>
+        {/* Off while the mic is starting, recording or uploading, so the mic never scores the computer's voice */}
+        <button className="btn btn-outline" onClick={hearLine} disabled={!tried || busy}>
           Hear the Sentence
         </button>
-        <button className="btn btn-green" onClick={handleNext} disabled={(!tried && !cantRead) || recording || uploading}>
+        <button className="btn btn-green" onClick={handleNext} disabled={(!tried && !cantRead) || busy}>
           Next line
         </button>
       </footer>
