@@ -21,7 +21,8 @@ class LineAudioResponse(BaseModel):
     `status` is present from day one so a future {"status": "pending", "job_id": ...}
     variant is an additive change, not a breaking one (see planning.md, 2026-09-30).
     `result` contains the per-word scores returned by the scoring service.
+    `"no_speech"` means Azure heard nothing: `result` is None and nothing was saved.
     """
 
-    status: Literal["complete"]
+    status: Literal["complete", "no_speech"]
     result: ScoreResult | None = None

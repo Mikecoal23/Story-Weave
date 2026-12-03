@@ -17,8 +17,8 @@ function PracticeTab({ dashboard }: Props) {
 
   // One card per pattern the child is working on, with the practice words spelled with it.
   // Patterns with no matching words (e.g. "a_e (silent-e)") are left out.
-  // A child with no sessions has nothing real to practice, so ignore whatever words came back.
-  const activities = dashboard.sessions === 0 ? [] : dashboard.working_on
+  // A child who has never read has nothing real to practice, so ignore whatever words came back.
+  const activities = !dashboard.has_read ? [] : dashboard.working_on
     .map((sound) => ({
       sound,
       words: dashboard.try_at_home.filter((word) => word.toLowerCase().includes(sound.toLowerCase())),
