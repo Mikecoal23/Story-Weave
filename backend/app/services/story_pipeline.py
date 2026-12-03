@@ -119,6 +119,39 @@ def shape_problem(draft: DraftStory) -> str | None:
     return None
 
 
+# Phrases a story must not contain, even though each word is allowed on its own (B6: a real
+# story had "They shut up and went to sleep."). Written as plain lowercase words. Only
+# phrases made of allowed words can reach a child, so the list stays short. It catches
+# these phrases only: it is not a complete safety filter.
+BLOCKED_PHRASES = (
+    "shut up",
+    "you are a pig",
+    "you pig",
+    "you are trash",
+)
+
+
+def _contains_phrase(tokens: list[str], phrase: list[str]) -> bool:
+    size = len(phrase)
+    return any(tokens[i : i + size] == phrase for i in range(len(tokens) - size + 1))
+
+
+def blocked_phrase(story: DraftStory) -> str | None:
+    """The first blocked phrase in the story, or None.
+
+    Compares words the way the validator does (`tokenize`), so capitals and punctuation
+    don't matter. The title is checked on its own, and the lines are joined first, so a
+    phrase split across a line break is caught too.
+    """
+    title_tokens = tokenize(story.title)
+    line_tokens = [token for line in story.lines for token in tokenize(line)]
+    for phrase in BLOCKED_PHRASES:
+        words = phrase.split()
+        if _contains_phrase(title_tokens, words) or _contains_phrase(line_tokens, words):
+            return phrase
+    return None
+
+
 def rank_fallback_templates(pattern_codes: Sequence[str]) -> list[FallbackStoryTemplate]:
     """Fallback templates ordered by how many target pattern codes they share, most first.
 
@@ -168,6 +201,17 @@ def generate_validated_story(
         if problem is not None:
             logger.warning("story attempt %d/%d rejected: %s", attempt, attempts, problem)
             feedback = f"Your story could not be used. {problem}"
+            continue
+        # Before the word check, so a draft with a blocked phrase is rewritten, not sent
+        # back to the model to be edited with the phrase still in it.
+        phrase = blocked_phrase(draft)
+        if phrase is not None:
+            logger.warning("story attempt %d/%d rejected: blocked phrase", attempt, attempts)
+            feedback = (
+                f"Your story could not be used. It said '{phrase}', which is not kind to say "
+                "in a story for young children. Write a new story without it, using ONLY "
+                "words from the allowed vocabulary list."
+            )
             continue
         result = validate_story(draft, allowed)
         if result.is_valid:
