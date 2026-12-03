@@ -35,7 +35,13 @@ function Controls({
     setError('')
     try {
       const response = await uploadLineAudio(sessionId, lineNumber, audio)
-      onScored(response.result?.words ?? [])
+      if (response.status === 'no_speech') {
+        // Nothing was saved, so keep the words as they were. Like a failed upload, this
+        // unlocks "Next line", so a child with a mic that hears nothing isn't stuck.
+        setError("I didn't hear you. Tap the mic and try again.")
+      } else {
+        onScored(response.result?.words ?? [])
+      }
     } catch {
       setError("We couldn't check that line. Try again.")
     }

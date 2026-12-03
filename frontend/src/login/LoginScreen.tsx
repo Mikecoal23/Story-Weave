@@ -13,6 +13,7 @@ function LoginScreen({ onSuccess, loadError }: Props) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [pin, setPin] = useState('')
+  const [agreed, setAgreed] = useState(false) // consent box on Create account; the browser won't submit without it
   const [error, setError] = useState('')
   // Wiring check: can the frontend reach the backend's GET /health?
   const [backend, setBackend] = useState<'checking' | 'ok' | 'down'>('checking')
@@ -50,6 +51,7 @@ function LoginScreen({ onSuccess, loadError }: Props) {
     setMode(mode === 'login' ? 'signup' : 'login')
     setError('')
     setPin('')
+    setAgreed(false)
   }
 
   return (
@@ -100,6 +102,19 @@ function LoginScreen({ onSuccess, loadError }: Props) {
             onChange={(e) => setEmail(e.target.value)}
           />
         </label>
+        {mode === 'signup' && (
+          <label className="login-consent">
+            <input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            I'm a parent or guardian and I agree to the notice below.
+          </label>
+        )}
+        {mode === 'signup' && (
+          <p className="login-notice">
+            <strong>Before you start.</strong> When your child reads aloud, the recording is sent to Microsoft
+            Azure to be scored, and StoryWeave doesn't keep it. StoryWeave is a class project and isn't ready for
+            real families yet.
+          </p>
+        )}
         <p className="login-error">{error || loadError}</p>
         <button type="submit" className="login-btn">
           {mode === 'login' ? 'Log in' : 'Create account'}

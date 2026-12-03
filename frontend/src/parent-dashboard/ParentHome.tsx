@@ -121,14 +121,16 @@ function ParentHome({
       ) : dashboard ? (
         <div className={`pd-card pd-theme-${theme}`}>
           <h2 className="pd-heading">{emoji} {child.name}'s week</h2>
-          {dashboard.sessions === 0 ? (
+          {!dashboard.has_read ? (
             <p className="pd-stat">
               {child.name} hasn't read yet. Their first story will show up here.
             </p>
           ) : (
             <>
               <p className="pd-stat">
-                {dashboard.sessions} reading sessions
+                {dashboard.sessions === 0
+                  ? 'No reading this week'
+                  : `${dashboard.sessions} reading ${dashboard.sessions === 1 ? 'session' : 'sessions'} this week`}
               </p>
               <p className="pd-stat">Last story: {dashboard.last_story}</p>
               <p className="pd-hint">See the Progress tab for more detail.</p>

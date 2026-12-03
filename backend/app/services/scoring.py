@@ -30,6 +30,10 @@ class AudioAssessmentNotConfiguredError(RuntimeError):
     """Raised when a required audio-assessment dependency is unavailable."""
 
 
+class NoSpeechHeardError(Exception):
+    """Raised when Azure heard no speech, so there is nothing to score or save."""
+
+
 def score_line_audio(audio_bytes: bytes, expected_line: str) -> ScoreResult:
     """Assess a browser recording against its expected line with Azure Speech."""
     if not settings.azure_speech_key or not settings.azure_speech_region:
@@ -75,13 +79,10 @@ def score_line_audio(audio_bytes: bytes, expected_line: str) -> ScoreResult:
         assessment_config.apply_to(recognizer)
         result = recognizer.recognize_once()
 
+        # Silence isn't a misread: saving it as every word "missed" would count against
+        # the child's mastery for a line they never read.
         if result.reason == speechsdk.ResultReason.NoMatch:
-            return ScoreResult(
-                words=[
-                    WordScore(expected_word=word, status="missed")
-                    for word in expected_line.split()
-                ]
-            )
+            raise NoSpeechHeardError()
         if result.reason == speechsdk.ResultReason.Canceled:
             details = result.cancellation_details
             raise RuntimeError(f"Azure Speech assessment failed: {details.error_details}")
@@ -90,7 +91,13 @@ def score_line_audio(audio_bytes: bytes, expected_line: str) -> ScoreResult:
 
         # `result.properties` is a plain dict in the Python SDK (not a PropertyCollection).
         result_json = result.properties[speechsdk.PropertyId.SpeechServiceResponse_JsonResult]
-        return _parse_azure_assessment(result_json, expected_line)
+        score = _parse_azure_assessment(result_json, expected_line)
+        # Very quiet speech can come back as "recognised" with every word omitted. Nothing of
+        # the line was heard, so treat it like silence. A read with only some words omitted
+        # is still saved, with those words "missed".
+        if all(word.status == "missed" for word in score.words):
+            raise NoSpeechHeardError()
+        return score
 
 
 def _convert_to_wav(audio_bytes: bytes) -> bytes:
