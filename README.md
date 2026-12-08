@@ -15,7 +15,7 @@
 
 StoryWeave is a reading app for early readers in grades 1–3. A child reads a short story out loud, one line at a time. Speech recognition scores each word, and the word turns mint if the child read it well or coral if they struggled. The app records which phonics patterns the child has mastered and which still need work. When the story ends, it writes a new one using mostly patterns the child already knows plus a few new "stretch" patterns, so every story fits where that child is. Caregivers get a dashboard that explains in plain language what their child is working on, shows weekly progress and suggests words to practice at home. Child and parent profiles are each protected by a 4-digit PIN.
 
-We built StoryWeave as a team of three for our one-semester senior project course. Over four two-week sprints (September to November 2026).
+We built StoryWeave as a team of three for our one-semester senior project course, over four two-week sprints (September to November 2026).
 
 **Built with:** *React + TypeScript (Vite)*, *FastAPI*, *PostgreSQL*, *Azure Speech* for pronunciation scoring, *Claude Haiku 4.5* for story generation and the *Merriam-Webster Elementary Dictionary* for word definitions.
 
@@ -23,9 +23,9 @@ We built StoryWeave as a team of three for our one-semester senior project cours
 
 Checkout our final presentation here (insert link later)
 
-## Demo
+## Commercial
 
-Watch our demonstration here (insert link later)
+Watch our commercial [here](https://www.youtube.com/watch?v=N_DEja3cK8o)
 
 ## Features
 
@@ -43,7 +43,7 @@ Claude writes each story, and every word is checked against an approved early-re
 
 ### Character/Theme Background Generation
 
-TODO
+Background of the reading UI is tailored to each story that is generated.
 
 ![Story Generates with Background Tailored to Childs Interest](ReadME_assets/ThemeGeneration.gif)
 
@@ -71,7 +71,8 @@ Shows weekly progress, the patterns the child is working on in plain language, a
 - FFmpeg
 
 ### 1. Clone the repo
-(TODO)
+
+In your terminal:
 
 ```bash
 git clone git@github.com:Mikecoal23/Story-Weave.git
@@ -108,8 +109,8 @@ Then add your keys to `backend/.env`:
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Claude writing stories | You always get a pre-written story |
 | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Scoring a read line | The audio route returns 502 |
-| `MERRIAM_WEBSTER_API_KEY`| Word Definitions | ??? TODO ???|
-| `PIN_ENCRYPTION_KEY` | Pins | ?? TODO ?? |
+| `MERRIAM_WEBSTER_API_KEY`| Word Definitions | Definitions on words will not show, no audio for individual words |
+| `PIN_ENCRYPTION_KEY` | Pins | Pins will not work |
 
 ### 4. Load the vocabulary and demo data
 
@@ -137,4 +138,10 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` 
+Open `http://localhost:5173` and you are all set!
+
+## Future Work
+- Placement using grade level and an intro story to determine base reading level
+- Let children pause and have a try again option
+- Add a cue other than colours, record repeats, and added words
+- Accounts, consent, and https before actual deployment 
