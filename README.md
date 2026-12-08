@@ -2,7 +2,12 @@
 
 **StoryWeave is an adaptive reading app for early readers (grades 1–3) that listens to a child read aloud, finds the phonics patterns they struggle with, and writes them a new personalized story every session.**
 
-(tags too maybe??)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
+![Python](https://img.shields.io/badge/python-3.12%2B-blue)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+![Claude](https://img.shields.io/badge/Claude-Haiku_4.5-D97757?logo=claude&logoColor=white)
+![Azure Speech](https://img.shields.io/badge/Azure-Speech-0078D4)
+[![License](https://img.shields.io/badge/License-Apache_2.0-green)](LICENSE)
 
 ![StoryWeave Landing Page](ReadME_assets/StoryWeave.png)
 
@@ -104,6 +109,7 @@ Then add your keys to `backend/.env`:
 | `ANTHROPIC_API_KEY` | Claude writing stories | You always get a pre-written story |
 | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Scoring a read line | The audio route returns 502 |
 | `MERRIAM_WEBSTER_API_KEY`| Word Definitions | ??? TODO ???|
+| `PIN_ENCRYPTION_KEY` | Pins | ?? TODO ?? |
 
 ### 4. Load the vocabulary and demo data
 
