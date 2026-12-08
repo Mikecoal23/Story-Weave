@@ -2,9 +2,9 @@
 
 **StoryWeave is an adaptive reading app for early readers (grades 1–3) that listens to a child read aloud, finds the phonics patterns they struggle with, and writes them a new personalized story every session.**
 
-(Picture go here)
-
 (tags too maybe??)
+
+![StoryWeave Landing Page](ReadME_assets/StoryWeave.png)
 
 ## Overview
 
@@ -38,6 +38,8 @@ Claude writes each story, and every word is checked against an approved early-re
 
 ### Character/Theme Background Generation
 
+TODO
+
 ![Story Generates with Background Tailored to Childs Interest](ReadME_assets/ThemeGeneration.gif)
 
 ### Parent Dashboard
@@ -50,17 +52,17 @@ Shows weekly progress, the patterns the child is working on in plain language, a
 
 | Member | Contribution |
 | --- | --- |
-| Hailey Hudson | Created user interface, end-to-end connection, login logic, and character/theme generation  |
-| Michael Viera | TODO |
-| Shokhina Jalilova | TODO |
+| **Hailey Hudson** ([hhutso](https://github.com/hhutso)) | Created user interface, end-to-end connection, login logic, and character/theme generation  |
+| **Michael Viera** ([Mikecoal23](https://github.com/Mikecoal23)) | TODO |
+| **Shokhina Jalilova** ([shokhinaj](https://github.com/shokhinaj)) | TODO |
 
 ## How to Run this Project
 
 ### Requirements:
-- Python 3.12+
+- [Python 3.12+](https://www.python.org/downloads/)
 - UV
-- Node.js 22.12+
-- Docker Desktop
+- [Node.js 22.12+](https://nodejs.org/en/download)
+- [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)
 - FFmpeg
 
 ### 1. Clone the repo
