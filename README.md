@@ -4,8 +4,8 @@
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
 ![Python](https://img.shields.io/badge/python-3.12%2B-blue)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
-![Claude](https://img.shields.io/badge/Claude-Haiku_4.5-D97757?logo=claude&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white&cacheSeconds=3600)
+![Claude](https://img.shields.io/badge/Claude-Haiku_4.5-D97757?logo=claude&logoColor=white&cacheSeconds=3600)
 ![Azure Speech](https://img.shields.io/badge/Azure-Speech-0078D4)
 [![License](https://img.shields.io/badge/License-Apache_2.0-green)](LICENSE)
 
