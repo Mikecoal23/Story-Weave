@@ -6,16 +6,18 @@ import WeekSummary from './WeekSummary'
 import PatternsInProgress from './PatternsInProgress'
 import TryAtHome from './TryAtHome'
 import PracticeTab from './PracticeTab'
+import ParentProfile from './ParentProfile'
 import { getDashboard } from '../api/dashboard'
 import type { Child, Dashboard } from '../api/types'
 
 type Props = {
   childList: Child[]
-  onChildAdded: () => void // reloads the list in App after a child is created
+  onChildrenChanged: () => void // reloads the list in App after a child is added or removed
+  onSwitchUser: () => void
   onLogout: () => void
 }
 
-function ParentDashboard({ childList, onChildAdded, onLogout }: Props) {
+function ParentDashboard({ childList, onChildrenChanged, onSwitchUser, onLogout }: Props) {
   const [tab, setTab] = useState<Tab>('Home')
   // Defaults to the first child; the dropdown on Home switches it
   // Undefined when the caregiver has no children yet
@@ -26,8 +28,14 @@ function ParentDashboard({ childList, onChildAdded, onLogout }: Props) {
   const [result, setResult] = useState<{ id: string; attempt: number; data: Dashboard | null } | null>(null)
 
   function handleAdded(newChild: Child) {
-    onChildAdded()
+    onChildrenChanged()
     setChild(newChild)
+  }
+
+  // Select another child, or none (Home then shows "No readers yet")
+  function handleRemoved(removed: Child) {
+    onChildrenChanged()
+    setChild(childList.find((c) => c.id !== removed.id))
   }
 
   // Reload the stats whenever a different child is selected
@@ -55,7 +63,7 @@ function ParentDashboard({ childList, onChildAdded, onLogout }: Props) {
 
   return (
     <div className="pd-layout">
-      <Sidebar active={tab} onSelect={setTab} onLogout={onLogout} />
+      <Sidebar active={tab} onSelect={setTab} onSwitchUser={onSwitchUser} onLogout={onLogout} />
       <main className="pd-main">
         {tab === 'Home' && (
           <ParentHome
@@ -63,22 +71,31 @@ function ParentDashboard({ childList, onChildAdded, onLogout }: Props) {
             childList={childList}
             onChange={setChild}
             onAdded={handleAdded}
+            onRemoved={handleRemoved}
+            onChildrenChanged={onChildrenChanged}
             dashboard={dashboard}
             failed={failed}
             onRetry={() => setAttempt(attempt + 1)}
           />
         )}
-        {tab === 'Progress' &&
+        {tab === 'Profile' && <ParentProfile />}
+        {/* Progress and Practice both use the dashboard, so they share the loading and error states */}
+        {(tab === 'Progress' || tab === 'Practice') &&
           (!child ? (
             <p className="pd-hint">Add a child on the Home tab first.</p>
           ) : dashboard ? (
-            <>
-              <WeekSummary childName={child.name} dashboard={dashboard} />
-              <div className="pd-grid">
-                <PatternsInProgress patterns={dashboard.patterns} />
-                <TryAtHome words={dashboard.try_at_home} />
-              </div>
-            </>
+            tab === 'Progress' ? (
+              <>
+                <WeekSummary childName={child.name} dashboard={dashboard} />
+                {/* A child who has never read has no real patterns or words yet, so pass empty lists */}
+                <div className="pd-grid">
+                  <PatternsInProgress patterns={dashboard.has_read ? dashboard.patterns : []} />
+                  <TryAtHome words={dashboard.has_read ? dashboard.try_at_home : []} />
+                </div>
+              </>
+            ) : (
+              <PracticeTab dashboard={dashboard} />
+            )
           ) : failed ? (
             <>
               <p className="pd-hint">Couldn't load the dashboard</p>
@@ -89,7 +106,6 @@ function ParentDashboard({ childList, onChildAdded, onLogout }: Props) {
           ) : (
             <p className="pd-hint">Loading…</p>
           ))}
-        {tab === 'Practice' && <PracticeTab />}
       </main>
     </div>
   )

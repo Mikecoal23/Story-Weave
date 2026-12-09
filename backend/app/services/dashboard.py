@@ -1,11 +1,10 @@
 from datetime import UTC, datetime, timedelta
-from string import punctuation
 from uuid import UUID
 
 from sqlalchemy import exists, func, select
 from sqlalchemy.orm import Session
 
-from app.core.words import normalize_word
+from app.core.words import normalize_scored_word
 from app.models import (
     PhonicsMastery,
     PhonicsPattern,
@@ -14,7 +13,7 @@ from app.models import (
     Story,
 )
 from app.schemas.dashboard import DashboardResponse, PatternProgress
-from app.services.difficulty import MASTERY_THRESHOLD, MIN_ATTEMPTS, select_difficulty_target
+from app.services.difficulty import confidence, is_mastered, select_difficulty_target
 
 WEEK = timedelta(days=7)
 MAX_PRACTICE_WORDS = 5
@@ -32,14 +31,19 @@ def build_dashboard(db: Session, child_id: UUID) -> DashboardResponse:
         .order_by(PhonicsPattern.sequence_order)
     ).all()
 
+    # Same mastery rule as the difficulty engine, so a pattern can't be both
+    # "strongest" and "working on".
     mastered = [
         (pattern, mastery)
         for pattern, mastery in rows
-        if mastery.attempts_count >= MIN_ATTEMPTS
-        and float(mastery.mastery_score) >= MASTERY_THRESHOLD
+        if is_mastered(mastery.correct_count, mastery.attempts_count)
     ]
     # max() keeps the first of equal scores, so a tie goes to the earlier pattern.
-    best = max(mastered, key=lambda row: float(row[1].mastery_score), default=None)
+    best = max(
+        mastered,
+        key=lambda row: confidence(row[1].correct_count, row[1].attempts_count),
+        default=None,
+    )
     strongest = best[0].label if best else None
 
     # Same patterns the next story practises, so the dashboard follows the difficulty engine.
@@ -50,39 +54,51 @@ def build_dashboard(db: Session, child_id: UUID) -> DashboardResponse:
         .order_by(PhonicsPattern.sequence_order)
     ).all()
 
+    last_story = _last_story_title(db, child_id)
     return DashboardResponse(
+        # The last story only counts sessions with a scored word, so it is set exactly
+        # when the child has ever read. `sessions` stays the weekly count (B3).
+        has_read=last_story is not None,
         sessions=_sessions_this_week(db, child_id),
-        last_story=_last_story_title(db, child_id),
+        last_story=last_story,
         working_on=[p.label for p in working_on_patterns],
         strongest=strongest,
+        # The engine's confidence, not the stored share, so one right read isn't 100%.
         patterns=[
-            PatternProgress(label=pattern.label, fill=round(float(mastery.mastery_score) * 100))
+            PatternProgress(
+                label=pattern.label,
+                fill=round(confidence(mastery.correct_count, mastery.attempts_count) * 100),
+            )
             for pattern, mastery in rows
         ],
         try_at_home=_practice_words(db, child_id) or _example_words(working_on_patterns),
     )
 
 
-def _sessions_this_week(db: Session, child_id: UUID) -> int:
+def _has_scored_word():
     # A session with no scored word (opened, never read) doesn't count as reading.
-    has_scored_word = exists().where(ReadingAttempt.reading_session_id == ReadingSession.id)
+    return exists().where(ReadingAttempt.reading_session_id == ReadingSession.id)
+
+
+def _sessions_this_week(db: Session, child_id: UUID) -> int:
     count = db.scalar(
         select(func.count())
         .select_from(ReadingSession)
         .where(
             ReadingSession.child_id == child_id,
             ReadingSession.started_at >= datetime.now(UTC) - WEEK,
-            has_scored_word,
+            _has_scored_word(),
         )
     )
     return count or 0
 
 
 def _last_story_title(db: Session, child_id: UUID) -> str | None:
+    """The story of the newest session with at least one scored word; None if never read."""
     return db.scalar(
         select(Story.title)
         .join(ReadingSession, ReadingSession.story_id == Story.id)
-        .where(ReadingSession.child_id == child_id)
+        .where(ReadingSession.child_id == child_id, _has_scored_word())
         .order_by(ReadingSession.started_at.desc())
         .limit(1)
     )
@@ -103,8 +119,9 @@ def _practice_words(db: Session, child_id: UUID) -> list[str]:
     words: list[str] = []
     for expected in expected_words:
         # Expected words keep the line's punctuation ("ship."), so strip it, but keep apostrophes.
-        word = normalize_word(expected).strip(punctuation.replace("'", ""))
-        if word and word not in words:
+        word = normalize_scored_word(expected)
+        # One-letter words ("a", "I") aren't worth practising at home.
+        if len(word) > 1 and word not in words:
             words.append(word)
         if len(words) == MAX_PRACTICE_WORDS:
             break

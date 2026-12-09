@@ -8,8 +8,7 @@ Run from backend/ (the target database comes from DATABASE_URL / backend/.env):
 The ids are fixed, so every machine and Neon `dev` get the same ones; put CAREGIVER_ID in
 frontend/src/api/config.ts and use the child ids wherever the mock children used '1'/'2'.
 Safe to re-run: each row is created only when its id is missing, and existing rows are
-never modified. Separate from scripts.seed_dev_data (random ids, different email) on
-purpose, so the two never touch each other's rows. Run scripts.seed_vocabulary first.
+never modified. Run scripts.seed_vocabulary first.
 """
 
 import argparse
@@ -20,12 +19,12 @@ from sqlalchemy import select
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
+from app.core.pins import encrypt_pin, hash_pin
 from app.models import Caregiver, Child, PhonicsPattern, Story
 from app.schemas.stories import ValidatedStory
 from app.services.story_store import save_validated_story
 from app.services.story_templates import FALLBACK_TEMPLATES
-
-LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
+from scripts.seed_vocabulary import LOCAL_HOSTS
 
 CAREGIVER_ID = UUID("f1000000-0000-4000-8000-000000000001")
 CAREGIVER_EMAIL = "fixtures.caregiver@example.com"
@@ -34,8 +33,8 @@ LEO_ID = UUID("f1000000-0000-4000-8000-0000000000a2")
 STORY_ID = UUID("f1000000-0000-4000-8000-0000000000b1")
 
 CHILDREN = [
-    (MIA_ID, "Mia", 1, ["dinosaurs", "the ocean"]),
-    (LEO_ID, "Leo", 1, ["trucks", "space"]),
+    (MIA_ID, "Mia", 1, ["dinosaurs", "the ocean"], "1234"),
+    (LEO_ID, "Leo", 1, ["trucks", "space"], "5678"),
 ]
 
 
@@ -46,11 +45,16 @@ def seed_fixtures(session: Session) -> dict[str, str]:
 
     if session.get(Caregiver, CAREGIVER_ID) is None:
         session.add(
-            Caregiver(id=CAREGIVER_ID, display_name="Fixtures Caregiver", email=CAREGIVER_EMAIL)
+            Caregiver(
+                id=CAREGIVER_ID,
+                display_name="Fixtures Caregiver",
+                email=CAREGIVER_EMAIL,
+                pin_hash=hash_pin("1234"),
+            )
         )
         session.flush()
 
-    for child_id, name, grade_level, interests in CHILDREN:
+    for child_id, name, grade_level, interests, pin in CHILDREN:
         if session.get(Child, child_id) is None:
             session.add(
                 Child(
@@ -59,6 +63,7 @@ def seed_fixtures(session: Session) -> dict[str, str]:
                     display_name=name,
                     grade_level=grade_level,
                     interests=interests,
+                    pin_ciphertext=encrypt_pin(pin),
                 )
             )
             session.flush()
