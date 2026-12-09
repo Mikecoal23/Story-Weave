@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StoryWeave — Final Presentation</title>
+<style>
+  :root {
+    --ink: #1d1d1f;
+    --muted: #5b5b63;
+    --paper: #fffdf8;
+    --line: #e6e6e6;
+    --mint: #c8e6cd;
+    --coral: #f3c9b6;
+    --lilac: #c5b0f4;
+    --butter: #f2d27a;
+    --sky: #d6eefc;
+    --lime: #dceeb1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #f1efe9; color: var(--ink);
+    font-family: system-ui, 'Segoe UI', Roboto, sans-serif; }
+
+  .slide { display: none; position: absolute; inset: 0; margin: auto;
+    width: min(1200px, 96vw); height: min(675px, 90vh);
+    background: var(--paper); border-radius: 20px; padding: 48px 64px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.08); overflow: auto; }
+  .slide.active { display: flex; flex-direction: column; }
+
+  .kicker { font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  h1 { font-size: 64px; margin: 0 0 16px; line-height: 1.05; }
+  h2 { font-size: 38px; margin: 0 0 24px; line-height: 1.15; }
+  h3 { font-size: 20px; margin: 0 0 8px; }
+  p, li { font-size: 20px; line-height: 1.5; }
+  ul { margin: 0; padding-left: 24px; }
+  li { margin-bottom: 8px; }
+  .small, .small li { font-size: 16px; }
+  .muted { color: var(--muted); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { border-radius: 14px; padding: 18px 20px; background: #fff; border: 1px solid var(--line); }
+  .card p, .card li { font-size: 17px; }
+  .mint { background: var(--mint); border-color: transparent; }
+  .coral { background: var(--coral); border-color: transparent; }
+  .lilac { background: #e4d9fb; border-color: transparent; }
+  .sky { background: var(--sky); border-color: transparent; }
+  .butter { background: #f7e3a0; border-color: transparent; }
+  .lime { background: var(--lime); border-color: transparent; }
+
+  /* Anything the planning doc and README don't cover */
+  .todo { display: inline-block; background: #fff0f0; border: 2px dashed #d64545; color: #a12a2a;
+    border-radius: 10px; padding: 6px 12px; font-weight: 600; font-size: 16px; }
+  .todo::before { content: "TODO: "; }
+  div.todo { display: block; margin-top: 12px; }
+
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; flex: 1; }
+  .hero img, .shot img { width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+  .shot { display: grid; grid-template-columns: 1fr 1.3fr; gap: 32px; align-items: center; flex: 1; }
+
+  .word { display: inline-block; padding: 2px 10px; border-radius: 8px; margin: 2px; font-weight: 600; }
+
+  /* Timeline */
+  .timeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .timeline .card h3 { font-size: 17px; }
+  .timeline .card p { font-size: 14px; margin: 4px 0; }
+
+  /* Flow diagrams built from boxes and arrows */
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .flow .box { padding: 12px 14px; border-radius: 12px; font-size: 16px; font-weight: 600; text-align: center; }
+  .flow .arrow { font-size: 22px; color: var(--muted); }
+  .arch { display: grid; grid-template-columns: 1fr 60px 1.2fr 60px 1fr; align-items: center; gap: 0; }
+  .arch .arrow { text-align: center; font-size: 26px; color: var(--muted); }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+
+  .big-num { font-size: 56px; font-weight: 800; line-height: 1; }
+
+  nav { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 12px; align-items: center; font-size: 14px; color: var(--muted); }
+  nav button { border: 1px solid var(--line); background: #fff; border-radius: 999px;
+    padding: 6px 14px; cursor: pointer; font-size: 14px; }
+  nav button:focus-visible { outline: 2px solid var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- ============ TITLE ============ -->
+<section class="slide">
+  <div class="hero">
+    <div>
+      <p class="kicker">Senior Project · Fall 2026</p>
+      <h1>StoryWeave</h1>
+      <p>An adaptive reading app for early readers (grades 1–3) that listens to a child read aloud, finds the phonics patterns they struggle with, and writes them a new personalized story every session.</p>
+      <p class="muted">Hailey Hudson · Michael Viera · Shokhina Jalilova</p>
+    </div>
+    <img src="../ReadME_assets/StoryWeave.png" alt="StoryWeave landing page">
+  </div>
+</section>
+
+<!-- ============ INTRODUCTION ============ -->
+<section class="slide">
+  <p class="kicker">Introduction</p>
+  <h2>The problem</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>Early readers (grades 1–3) are learning <b>phonics patterns</b>: sh, ch, th, blends, silent-e…</li>
+        <li>Every child struggles with <b>different</b> patterns, but most reading apps give everyone the same content.</li>
+        <li>Our app-store review scrape found <b>repetitive content</b> was one of the two most common complaints.</li>
+        <li>Caregivers often can't tell <b>what</b> their child is stuck on, or how to help at home.</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <div class="card sky"><h3>What our user research said</h3>
+        <p>Both test children wanted feedback <b>after a line</b>, not mid-sentence.</p>
+        <p>Caregivers said generated text must be <b>validated and labeled</b> before they would trust it.</p>
+      </div>
+      <div class="todo">Add the second most common complaint from the app-store scrape, and any data on how many early readers struggle</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Introduction</p>
+  <h2>Why it matters</h2>
+  <div class="cols">
+    <div class="card"><h3>To us</h3>
+      <div class="todo">Why each of us chose this problem (personal motivation)</div>
+    </div>
+    <div class="card"><h3>To the school</h3>
+      <div class="todo">How this connects to the school / program</div>
+    </div>
+    <div class="card"><h3>To families and communities</h3>
+      <p>Caregivers get a plain-language view of what their child is working on, plus words to practise at home, without needing a teacher's training.</p>
+      <div class="todo">Which communities benefit most (e.g. families without access to tutoring)</div>
+    </div>
+    <div class="card"><h3>To the country / society</h3>
+      <div class="todo">Early literacy facts and why reading by grade 3 matters (cite a source)</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Introduction</p>
+  <h2>How StoryWeave innovates</h2>
+  <div class="cols-3">
+    <div class="card mint"><h3>🎙️ Listens to the child</h3>
+      <p>Speech recognition scores <b>every word</b> the child reads aloud and maps it to the phonics patterns that word practises.</p>
+    </div>
+    <div class="card lilac"><h3>🧠 Adapts every session</h3>
+      <p>A difficulty engine picks up to 2 mastered patterns to <b>reinforce</b> and the next 2 patterns to <b>stretch</b>.</p>
+    </div>
+    <div class="card butter"><h3>📖 Writes a new story</h3>
+      <p>An LLM writes a fresh story from those patterns, and every word is checked against an <b>846-word early-reader vocabulary</b>.</p>
+    </div>
+  </div>
+  <p style="margin-top:28px">Finishing a book always leads into a fresh, personalized one, instead of the same library every child sees.
+    The story is <b>guaranteed safe</b>: if the AI can't stay in the word list, a pre-written story is used, so a child never sees an error.</p>
+</section>
+
+<!-- ============ DESIGN & DEVELOPMENT PROCESS ============ -->
+<section class="slide">
+  <p class="kicker">Design &amp; Development Process</p>
+  <h2>Four two-week sprints</h2>
+  <div class="timeline">
+    <div class="card sky"><h3>Sprint 1</h3><p class="muted">Sep 28 – Oct 9</p>
+      <p><b>Foundations:</b> 13-table schema, API contract, service seams, skeleton UI on mock data.</p>
+      <p>Result: solid parts, <b>nothing connected</b>.</p></div>
+    <div class="card mint"><h3>Sprint 2</h3><p class="muted">Oct 9 – Oct 23</p>
+      <p><b>Integration:</b> one path end to end. Azure scoring, vocabulary seed, validator + retry, UI wired to backend.</p></div>
+    <div class="card lilac"><h3>Sprint 3</h3><p class="muted">Oct 23 – Nov 6</p>
+      <p><b>Adaptive:</b> real difficulty engine, LLM pass rate 0/10 → 10/10, real dashboard, email login.</p></div>
+    <div class="card butter"><h3>Sprint 4</h3><p class="muted">Nov 6 – Nov 20</p>
+      <p><b>Week 1:</b> absorb slippage (PINs, spaced repetition, characters).<br><b>Week 2:</b> feature freeze, polish.</p></div>
+    <div class="card coral"><h3>Wrap-up</h3><p class="muted">Nov 20 →</p>
+      <p>Project site, testing results, commercial video, final presentation.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:20px">Every sprint had a mid-sprint review, a definition of done, and a written retrospective. Every decision was logged with a date and its reasoning in <code>planning.md</code>.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker">Design &amp; Development Process</p>
+  <h2>How the design iterated</h2>
+  <table>
+    <tr><th>Started with</th><th>Changed to</th><th>Why</th></tr>
+    <tr><td>Tailwind CSS</td><td>Plain CSS</td><td>~15 components were already built in plain CSS; switching would mean restyling everything for no new capability.</td></tr>
+    <tr><td>Speechace</td><td>Azure Speech</td><td>Owner's call for pronunciation assessment; the isolated <code>score_line_audio</code> seam made the swap cheap.</td></tr>
+    <tr><td>Story picker on Start</td><td>Just a Start button</td><td>The picked title was never used, so a child would think they chose a story when they didn't.</td></tr>
+    <tr><td>No PINs</td><td>Parent + child 4-digit PINs</td><td>An API audit found the dashboard was open to anyone, and siblings could read under each other's profiles.</td></tr>
+    <tr><td>Placeholder login</td><td>Email login + Create account</td><td>Real caregivers needed their own children; passwords were out of scope for the time left.</td></tr>
+    <tr><td>Generic reader</td><td>Story character + themed background</td><td>Makes each story feel personal; a fixed emoji list is always kid-safe, free and needs no API key.</td></tr>
+    <tr><td>"Hear it" any time</td><td>Only after the line is tried</td><td>Hearing first lets a child copy the sound instead of decoding, which makes scores dishonest.</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <p class="kicker">Design &amp; Development Process</p>
+  <h2>Measuring the AI: 0/10 → 10/10</h2>
+  <div class="cols">
+    <div>
+      <p>At first, the LLM <b>never</b> stayed inside our vocabulary. It invented words like <i>ocean, happy, friends</i> and character names, so every child got a pre-written story.</p>
+      <p>We changed one lever at a time and measured 10 stories before and after each one.</p>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="big-num">0/10</div><p>Baseline: every story fell back</p></div>
+      <div class="card lilac"><div class="big-num">8/10</div><p>Lever 1: prompt rules + retry that <b>edits</b> the rejected draft</p></div>
+      <div class="card sky"><div class="big-num">5/10</div><p>Lever 2: word endings (jumped, chasing). Lower score, but <b>grammatical</b> stories</p></div>
+      <div class="card mint"><div class="big-num">10/10</div><p>Lever 3: team-approved word list grown to 846 words</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Design &amp; Development Process</p>
+  <h2>What we learned</h2>
+  <div class="cols">
+    <div class="card"><h3>📏 Don't over-scope</h3>
+      <p>Sprint 1 asked for every component <b>and</b> integration in two weeks. We ended with three healthy parts and nothing connected. Integration then got its own sprint, and slack was <b>scheduled</b> (Sprint 4 week 1).</p></div>
+    <div class="card"><h3>🗓️ Meetings lag code</h3>
+      <p>The hardest blocker in Sprint 1 was an unheld 30-minute meeting. The word list took three sprints to sign off, and the unheld PIN-policy meeting blocked a whole feature. We turned meetings into "gates" with deadlines.</p></div>
+    <div class="card"><h3>🧪 Real calls find bugs tests can't</h3>
+      <p>The first live Azure and Claude calls found bugs our mocked tests missed: a broken WAV length header, a different result shape, and JSON wrapped in a code fence.</p></div>
+    <div class="card"><h3>📊 Measure before and after</h3>
+      <p>Without numbers, the word-endings change would have looked like a regression. Measuring showed the real trade-off: lower pass rate, better grammar.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Design &amp; Development Process</p>
+  <h2>How this informs future work</h2>
+  <ul>
+    <li><b>Contract first:</b> defining the API before it existed let the frontend audit it early and find a whole missing feature (PINs) before any endpoint was written.</li>
+    <li><b>Isolate external services</b> behind one function each (scoring, story drafting). Swapping Speechace for Azure only changed one function.</li>
+    <li><b>Always have a safe fallback</b> when using an AI model with children.</li>
+    <li><b>Write decisions down with dates and reasons.</b> It let each of us explain why the code changed in weekly walkthroughs.</li>
+    <li><b>Keep open work in one place.</b> Unfinished items silently disappeared when they lived in two lists.</li>
+  </ul>
+  <div class="todo">Add a personal takeaway from each team member</div>
+</section>
+
+<!-- ============ FINAL PRODUCT ============ -->
+<section class="slide">
+  <p class="kicker">Final Product</p>
+  <h2>Core functionality</h2>
+  <div class="cols-3">
+    <div class="card mint"><h3>Read-aloud scoring</h3><p>The child reads each line into the mic; every word turns
+      <span class="word" style="background:#b9dc9c">mint</span> (read well) or
+      <span class="word" style="background:#f3c9b6">coral</span> (try again).</p></div>
+    <div class="card butter"><h3>AI stories with guardrails</h3><p>Claude Haiku 4.5 writes each story; every word is checked, retried up to 3 times, then a pre-written fallback.</p></div>
+    <div class="card lilac"><h3>Themed reader</h3><p>The story picks a character from 14 options, shown as an emoji with a matching CSS background scene.</p></div>
+    <div class="card sky"><h3>Parent dashboard</h3><p>Weekly sessions, patterns in progress, strongest pattern, and words to try at home.</p></div>
+    <div class="card lime"><h3>Dictionary help</h3><p>Tap a word for its definition and pronunciation (Merriam-Webster Elementary).</p></div>
+    <div class="card coral"><h3>PINs</h3><p>4-digit parent and child PINs; parent PIN locks for 15 min after 5 wrong tries, a child is never locked out.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Final Product · Demo</p>
+  <h2>Read-aloud scoring</h2>
+  <div class="shot">
+    <div><p>The child taps the mic, reads one line, and gets feedback after the line, which is what our test children asked for.</p>
+      <p>"Hear the Sentence" unlocks only after the line has been tried.</p></div>
+    <img src="../ReadME_assets/AudioScoring.gif" alt="Words scored mint and coral after reading a line">
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Final Product · Demo</p>
+  <h2>Story generation &amp; themes</h2>
+  <div class="cols">
+    <div><img style="width:100%;border-radius:12px" src="../ReadME_assets/StoryGeneration.gif" alt="A story generating after a few seconds"><p class="small muted">A new story generates in a few seconds.</p></div>
+    <div><img style="width:100%;border-radius:12px" src="../ReadME_assets/ThemeGeneration.gif" alt="Reader background matching the story's character"><p class="small muted">The background matches the story's character.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Final Product · Demo</p>
+  <h2>Parent dashboard</h2>
+  <div class="shot">
+    <div><p>Explains in plain language what the child is working on, shows weekly progress, and suggests words to practise at home. Practice words can be looked up in the dictionary.</p></div>
+    <img src="../ReadME_assets/ParentDash.gif" alt="Parent dashboard with reading stats and missed words">
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Final Product · Functional Design</p>
+  <h2>The adaptive loop</h2>
+  <div class="flow">
+    <div class="box mint">Child reads a line</div><span class="arrow">→</span>
+    <div class="box sky">Azure scores each word<br><span class="small">mastered / shaky / missed</span></div><span class="arrow">→</span>
+    <div class="box lilac">Update pattern mastery</div><span class="arrow">→</span>
+    <div class="box butter">Difficulty engine<br><span class="small">2 reinforce + 2 stretch</span></div>
+  </div>
+  <div class="flow" style="margin-top:16px; justify-content:flex-end">
+    <span class="arrow">↓</span>
+  </div>
+  <div class="flow" style="justify-content:flex-end">
+    <div class="box mint">New story to read</div><span class="arrow">←</span>
+    <div class="box coral">Fail 3×? Use a<br>pre-written story</div><span class="arrow">←</span>
+    <div class="box lime">Validate every word<br><span class="small">retry: edit the draft</span></div><span class="arrow">←</span>
+    <div class="box butter">Claude writes a draft</div>
+  </div>
+  <ul class="small" style="margin-top:28px">
+    <li><b>Mastered</b> = at least 5 attempts and confidence ≥ 0.8, where confidence = (correct + 1) / (attempts + 2), so a short lucky run counts for less.</li>
+    <li><b>Reinforce</b> picks the mastered patterns practised longest ago (spaced repetition). <b>Stretch</b> picks the next 2 unmastered patterns in teaching order.</li>
+    <li>Re-reading a line in the same session <b>replaces</b> the earlier read, so it counts once.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <p class="kicker">Final Product · System Architecture</p>
+  <h2>System architecture</h2>
+  <div class="arch">
+    <div class="card sky"><h3>Frontend</h3><p>React 19 + TypeScript (Vite)<br>Plain CSS<br>MediaRecorder per line<br><code>fetch</code> through one <code>request()</code></p></div>
+    <div class="arrow">⇄</div>
+    <div class="card lilac"><h3>Backend</h3><p>FastAPI (Python 3.12, uv)<br>SQLAlchemy + Alembic<br>Services: scoring, difficulty, story pipeline, validator, dashboard</p></div>
+    <div class="arrow">⇄</div>
+    <div class="card mint"><h3>Database</h3><p>PostgreSQL 17, 13 tables<br>Docker locally<br>Neon for the shared dev/demo DB</p></div>
+  </div>
+  <div class="cols-3" style="margin-top:24px">
+    <div class="card"><h3>Azure Speech</h3><p class="small">Pronunciation assessment. Audio converted to WAV with FFmpeg.</p></div>
+    <div class="card"><h3>Claude Haiku 4.5</h3><p class="small">Story drafts. 15 s timeout per call; chosen for low cost and latency since the loop may call it several times.</p></div>
+    <div class="card"><h3>Merriam-Webster</h3><p class="small">Elementary Dictionary for definitions and audio.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:16px">Each external service sits behind one isolated function, so it can be swapped or moved to a queue later without changing its callers.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker">Final Product · Visual / UX Design</p>
+  <h2>Visual and UX design</h2>
+  <div class="cols">
+    <ul>
+      <li><b>Black and white chrome</b> with soft pastel accents, so text always stays readable.</li>
+      <li><b>Two word states only</b> for the child: mint = read well, coral = try again. The shaky/missed detail stays on the parent side.</li>
+      <li><b>Per-line recording</b>: the mic is the biggest tap target; feedback comes after each line.</li>
+      <li><b>No child login</b>: grades 1–3 pick their profile and enter a 4-digit PIN.</li>
+      <li><b>Six CSS-only scenes</b> (ocean, sea, space, nature, magic, cozy) from gradients, no image files.</li>
+      <li>Simple <code>useState</code> screen switch, no router: login → role → PIN → reader or dashboard.</li>
+    </ul>
+    <div class="stack">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="word mint">#c8e6cd</span><span class="word coral">#f3c9b6</span>
+        <span class="word lilac">#c5b0f4</span><span class="word butter">#f2d27a</span>
+        <span class="word sky">#d6eefc</span><span class="word lime">#dceeb1</span>
+      </div>
+      <div class="card"><p style="font-size:26px;margin:0">
+        <span class="word" style="background:#b9dc9c">The</span>
+        <span class="word" style="background:#b9dc9c">frog</span>
+        <span class="word" style="background:#f3c9b6">wished</span>
+        <span class="word" style="background:#b9dc9c">to</span>
+        <span class="word" style="background:#f3c9b6">chat</span></p>
+        <p class="small muted">How a scored line looks to the child</p></div>
+      <div class="todo">Add a screenshot of the login / PIN screens and any early mockups showing how the UI changed</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Final Product · Testing Tools</p>
+  <h2>Testing</h2>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th>Tool</th><th>Used for</th></tr>
+        <tr><td><b>pytest</b></td><td>Backend unit + database tests (267 passing at last count)</td></tr>
+        <tr><td><b>Ruff</b></td><td>Backend lint + format</td></tr>
+        <tr><td><b>ESLint + tsc</b></td><td>Frontend lint and type-checking on every build</td></tr>
+        <tr><td><b>Docker Postgres</b></td><td>Tests run on a local throwaway DB, never the shared one</td></tr>
+        <tr><td><b>Mocked SDKs</b></td><td>Tests never call real Azure or Claude, so they are free and repeatable</td></tr>
+        <tr><td><b>Probe script</b></td><td>10 live stories per change to measure the LLM pass rate</td></tr>
+      </table>
+    </div>
+    <div class="stack">
+      <div class="card"><h3>Also checked</h3>
+        <p class="small">Seam tests (scoring → mastery → next target), real-Postgres tests for re-reads and spaced repetition, and full stories read aloud by hand in the browser.</p></div>
+      <div class="card coral"><h3>Known gaps</h3>
+        <p class="small">No frontend tests. One backend test fails (articulation code lost in a merge). Only adult voices have been scored.</p></div>
+      <div class="todo">Usability session results with child and caregiver testers (if held)</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FUTURE WORK ============ -->
+<section class="slide">
+  <p class="kicker">Future Work</p>
+  <h2>Deployment and delivery</h2>
+  <div class="cols">
+    <div>
+      <h3>Concrete plans</h3>
+      <div class="todo">Hosting target is still undecided (Open Question 2). Who will use it first, where it will run, and when</div>
+    </div>
+    <div>
+      <h3>What still needs to be done</h3>
+      <ul class="small">
+        <li>Real accounts, parental consent and HTTPS before real families use it.</li>
+        <li>Children's privacy (COPPA): consent and keeping as little data as possible, since voice data leaves the laptop.</li>
+        <li>Check the login token on every route; today story and reading routes don't.</li>
+        <li>Score a real child's recording and compare it to a labelled sample.</li>
+        <li>Restore the articulation code lost in a merge.</li>
+        <li>Apply the latest migrations to the shared Neon database.</li>
+        <li>Moderated usability sessions with children and caregivers.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Future Work</p>
+  <h2>Future iterations</h2>
+  <div class="cols">
+    <ul>
+      <li><b>Placement:</b> use grade level and an intro story to set a starting reading level.</li>
+      <li><b>Pause and try again</b> options for the child.</li>
+      <li><b>Accessibility:</b> a cue other than colour; record repeats and added words.</li>
+      <li><b>Phoneme-level diagnosis</b> instead of word-level, and telling decoding errors from articulation (e.g. a lisp).</li>
+    </ul>
+    <ul>
+      <li><b>Instructor / classroom view</b> (our reach goal).</li>
+      <li><b>Better interest-matching</b> and a larger vocabulary (Open Library / Merriam-Webster).</li>
+      <li><b>Phrase blocklist</b>: a word list can't block a bad phrase built from allowed words.</li>
+      <li><b>Cheaper model</b>: try Claude Haiku 5.5, measured before and after.</li>
+      <li><b>Frontend tests</b> with Vitest + React Testing Library.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="hero">
+    <div>
+      <p class="kicker">Thank you</p>
+      <h1>Questions?</h1>
+      <p>Watch our commercial: <a href="https://www.youtube.com/watch?v=N_DEja3cK8o">youtube.com/watch?v=N_DEja3cK8o</a></p>
+      <table class="small">
+        <tr><td><b>Hailey Hudson</b></td><td>UI, end-to-end connection, login, character/theme generation, dashboard endpoint</td></tr>
+        <tr><td><b>Michael Viera</b></td><td>Backend scaffold, schema, Azure scoring, Neon setup, dictionary</td></tr>
+        <tr><td><b>Shokhina Jalilova</b></td><td>Planning, vocabulary seed, story generation + validator, difficulty engine, PINs</td></tr>
+      </table>
+      <div class="todo">Michael and Shokhina confirm their contribution lines</div>
+    </div>
+    <img src="../ReadME_assets/StoryWeave.png" alt="StoryWeave landing page">
+  </div>
+</section>
+
+<nav>
+  <button id="prev" aria-label="Previous slide">←</button>
+  <span id="counter"></span>
+  <button id="next" aria-label="Next slide">→</button>
+</nav>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const counter = document.getElementById('counter');
+  let current = 0;
+
+  function show(n) {
+    current = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    counter.textContent = `${current + 1} / ${slides.length}`;
+  }
+
+  document.getElementById('prev').onclick = () => show(current - 1);
+  document.getElementById('next').onclick = () => show(current + 1);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') show(current + 1);
+    if (e.key === 'ArrowLeft') show(current - 1);
+  });
+
+  show(0);
+</script>
+</body>
+</html>

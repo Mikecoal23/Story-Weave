@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from support import throwaway_schema
 
 from app.models import (
+    ArticulationFlag,
     Caregiver,
     Child,
     PhonicsMastery,
@@ -40,6 +41,7 @@ TABLES = [
     StoryLine.__table__,
     ReadingSession.__table__,
     ReadingAttempt.__table__,
+    ArticulationFlag.__table__,  # scoring looks up the child's flags
 ]
 
 
