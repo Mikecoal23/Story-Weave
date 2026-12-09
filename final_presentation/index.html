@@ -31,8 +31,6 @@
     --shadow: rgba(26, 26, 26, 0.08);
 
     /* StoryWeave's own word-scoring colors (shown as app content, not decoration) */
-    --app-good: #b9dc9c;
-    --app-retry: #f3c9b6;
 
     --font-display: "Bodoni Moda", serif;
     --font-body: "Space Grotesk", sans-serif;
@@ -320,7 +318,7 @@ code { font-family: var(--font-body); font-weight: 600; }
     height: 4px; background: var(--ink); border-radius: 9999px;
 }
 .step { position: relative; }
-.step .node {
+.step .node, .sprint .node {
     width: 80px; height: 80px; border-radius: 50%; border: 2px solid var(--outline);
     display: grid; place-items: center; box-shadow: 4px 4px 0 var(--shadow);
     font-family: var(--font-display); font-size: 34px; font-weight: 700; margin-bottom: 30px;
@@ -328,6 +326,13 @@ code { font-family: var(--font-body); font-weight: 600; }
 .step .when { font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; color: rgba(26,26,26,.6); }
 .step h3 { margin: 10px 0 12px; }
 .step p { font-size: 24px; line-height: 1.4; }
+
+/* --- Slides 6-7: Sprint detail cards --- */
+.sprint { display: flex; flex-direction: column; gap: 24px; }
+.sprint-top { display: flex; align-items: center; gap: 24px; }
+.sprint .node { margin-bottom: 0; }
+.sprint .list { gap: 16px; }
+.sprint .list .chip { font-size: 24px; padding: 14px 28px; box-shadow: none; }
 
 /* --- Slide 6: Bar chart --- */
 .chart { display: flex; flex-direction: column; gap: 34px; }
@@ -371,12 +376,16 @@ code { font-family: var(--font-body); font-weight: 600; }
 .loop-links { display: flex; justify-content: space-between; padding: 12px 163px 12px 148px; }   /* half of each end node, minus half the 4px arrow */
 .conn-down::after { content: ""; position: absolute; bottom: -4px; left: -8px; border-top: 14px solid var(--ink); border-left: 10px solid transparent; border-right: 10px solid transparent; }
 
+/* --- What we learned: big title-only cards --- */
+.lesson { display: flex; align-items: center; min-height: 230px; padding: 0 56px; }
+.lesson h3 { font-size: 50px; }
+
 /* --- Design iteration: before -> after rows --- */
-.iter { display: grid; grid-template-columns: max-content 110px max-content 1fr; align-items: center; row-gap: 26px; }
-.iter .chip { text-transform: none; letter-spacing: 0; font-size: 24px; font-weight: 600; padding: 16px 28px; justify-self: start; }
-.iter .old { background: transparent; text-decoration: line-through; color: rgba(26,26,26,.5); box-shadow: none; }
+.iter { display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center; row-gap: 24px; }
+.iter .label { font-size: 18px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(26,26,26,.6); padding-left: 32px; }
+.iter .chip { text-transform: none; letter-spacing: 0; font-size: 26px; font-weight: 600; padding: 18px 32px; justify-content: flex-start; }
+.iter .old { background: rgba(255,255,255,.6); text-decoration: line-through; color: rgba(26,26,26,.5); box-shadow: none; }
 .iter .conn { width: 56px; justify-self: center; }
-.iter p { font-size: 24px; line-height: 1.35; padding-left: 50px; }
 
 /* --- Architecture diagram --- */
 .arch-diagram { display: grid; grid-template-columns: 330px 190px 560px 190px 1fr; grid-template-rows: auto auto auto 70px auto; align-items: center; }
@@ -395,14 +404,14 @@ code { font-family: var(--font-body); font-weight: 600; }
 .down-link .conn-down { margin: 0; height: 56px; }
 .down-link small { font-size: 15px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(26,26,26,.65); }
 
-/* --- Slide 10: Scored line --- */
-.reader-line { display: flex; flex-wrap: wrap; gap: 18px; margin: 10px 0 30px; }
-.word {
-    font-family: var(--font-display); font-size: 64px; font-weight: 700;
-    padding: 6px 30px; border-radius: 9999px; border: 2px solid var(--outline);
-}
-.word.good { background: var(--app-good); }
-.word.retry { background: var(--app-retry); }
+/* --- Slide 11: Before / after screenshots --- */
+.compare { display: grid; grid-template-columns: 1fr 90px 1fr; align-items: center; margin-bottom: 56px; }
+.compare figure { position: relative; }
+.compare .frame { aspect-ratio: 2 / 1; }
+.compare figcaption { position: absolute; left: 24px; bottom: -22px; z-index: 2; }
+.compare .conn { width: 50px; margin: 0 auto; }
+.list.ux-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; }
+.list.ux-chips .chip { font-size: 22px; padding: 16px 28px; }
 .list { display: flex; flex-direction: column; gap: 22px; }
 .list .chip { display: block; white-space: normal; text-transform: none; letter-spacing: 0; font-size: 26px; font-weight: 500; padding: 20px 32px; justify-content: flex-start; }
 .list .chip b { font-weight: 700; }
@@ -512,10 +521,11 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
         </div>
         <div class="grid-2">
             <div class="card reveal" style="--d:2"><h3>To us</h3>
-                <div class="todo" style="margin-top:16px">Why each of us chose this problem</div></div>
+                <p>One of us has a younger sibling learning to read right now, and we see the struggle up close.</p>
+                <p>The reading apps they tried kept repeating the same stories, and we worried whether the content was always child-safe.</p></div>
             <div class="card reveal" style="--d:3"><h3>To families</h3>
                 <p>A plain-language view of what their child is working on, without a teacher's training.</p>
-                <div class="todo" style="margin-top:12px">Which communities benefit most</div></div>
+                <p>Parents see exactly which sounds their child struggles with, so they can join in and practice those at home.</p></div>
         </div>
     </div>
 </section>
@@ -575,7 +585,81 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
 </section>
 
 <!-- =============================================
-     6. PROCESS: HOW THE DESIGN ITERATED
+     6. PROCESS: SPRINTS 1 AND 2
+     ============================================= -->
+<section class="slide" style="--g1: rgba(232,93,78,.15); --g2: rgba(200,230,90,.2)">
+    <!-- Speaker notes:
+         - Sprint 1: build each part on its own so the team could work in parallel. Frontend used mock data.
+         - Sprint 2: connect one full path, from reading a line to getting a new story. -->
+    <div class="grain"></div>
+    <div class="content">
+        <div class="head">
+            <span class="pill tag reveal">Design &amp; development process</span>
+            <h2 class="reveal" style="--d:1">Sprints 1 &amp; 2</h2>
+        </div>
+        <div class="grid-2" style="gap:60px">
+            <div class="card sprint reveal pop" style="--d:2">
+                <div class="sprint-top"><div class="node coral">1</div><span class="pill chip">Sep 28 – Oct 9</span></div>
+                <h3>Foundations</h3>
+                <div class="list">
+                    <span class="pill chip"><b>13-table</b> database schema</span>
+                    <span class="pill chip"><b>API contract</b> between frontend and backend</span>
+                    <span class="pill chip"><b>Skeleton UI</b> on mock data</span>
+                </div>
+            </div>
+            <div class="card sprint reveal pop" style="--d:3">
+                <div class="sprint-top"><div class="node lime">2</div><span class="pill chip">Oct 9 – Oct 23</span></div>
+                <h3>Integration</h3>
+                <div class="list">
+                    <span class="pill chip"><b>Azure</b> pronunciation scoring</span>
+                    <span class="pill chip"><b>Vocabulary</b> seeded</span>
+                    <span class="pill chip"><b>Word validator</b> with retry</span>
+                    <span class="pill chip"><b>UI wired</b> to the backend</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     7. PROCESS: SPRINTS 3 AND 4
+     ============================================= -->
+<section class="slide" style="--g1: rgba(139,180,247,.22); --g2: rgba(155,126,222,.18)">
+    <!-- Speaker notes:
+         - Sprint 3: make it adaptive. Claude's pass rate went from 0/10 to 10/10 (next slides).
+         - Sprint 4: week 1 absorbed slippage; week 2 was a feature freeze, polish only. -->
+    <div class="grain"></div>
+    <div class="content">
+        <div class="head">
+            <span class="pill tag reveal">Design &amp; development process</span>
+            <h2 class="reveal" style="--d:1">Sprints 3 &amp; 4</h2>
+        </div>
+        <div class="grid-2" style="gap:60px">
+            <div class="card sprint reveal pop" style="--d:2">
+                <div class="sprint-top"><div class="node sky">3</div><span class="pill chip">Oct 23 – Nov 6</span></div>
+                <h3>Adaptive</h3>
+                <div class="list">
+                    <span class="pill chip">Real <b>difficulty engine</b></span>
+                    <span class="pill chip">Claude stories: <b>0/10 → 10/10</b> pass rate</span>
+                    <span class="pill chip">Real <b>parent dashboard</b></span>
+                    <span class="pill chip"><b>Email login</b></span>
+                </div>
+            </div>
+            <div class="card sprint reveal pop" style="--d:3">
+                <div class="sprint-top"><div class="node lavender">4</div><span class="pill chip">Nov 6 – Nov 20</span></div>
+                <h3>Absorb &amp; freeze</h3>
+                <div class="list">
+                    <span class="pill chip"><b>Week 1:</b> PINs, spaced repetition</span>
+                    <span class="pill chip"><b>Character &amp; theme</b> generation</span>
+                    <span class="pill chip"><b>Week 2:</b> feature freeze, polish only</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     8. PROCESS: HOW THE DESIGN ITERATED
      ============================================= -->
 <section class="slide" style="--g1: rgba(245,184,149,.22); --g2: rgba(139,180,247,.18)">
     <!-- Speaker notes:
@@ -592,26 +676,27 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
             <h2 class="reveal" style="--d:1">How the design iterated</h2>
         </div>
         <div class="iter">
+            <span class="label reveal" style="--d:2">Before</span><span></span><span class="label reveal" style="--d:2">After</span>
             <span class="pill chip old reveal" style="--d:2">Story picker on Start</span><span class="conn reveal" style="--d:2"></span>
-            <span class="pill chip yellow reveal" style="--d:2">Just a Start button</span><p class="reveal" style="--d:2">The picked title was never used.</p>
+            <span class="pill chip yellow reveal" style="--d:2">Just a Start button</span>
 
             <span class="pill chip old reveal" style="--d:3">Dashboard open to anyone</span><span class="conn reveal" style="--d:3"></span>
-            <span class="pill chip coral reveal" style="--d:3">Parent + child PINs</span><p class="reveal" style="--d:3">Found by auditing our own API.</p>
+            <span class="pill chip coral reveal" style="--d:3">Parent + child PINs</span>
 
             <span class="pill chip old reveal" style="--d:4">"Hear it" any time</span><span class="conn reveal" style="--d:4"></span>
-            <span class="pill chip lime reveal" style="--d:4">Only after trying the line</span><p class="reveal" style="--d:4">Keeps scores honest: decode, don't copy.</p>
+            <span class="pill chip lime reveal" style="--d:4">Only after trying the line</span>
 
             <span class="pill chip old reveal" style="--d:5">Speechace</span><span class="conn reveal" style="--d:5"></span>
-            <span class="pill chip sky reveal" style="--d:5">Azure Speech</span><p class="reveal" style="--d:5">One isolated function made the swap cheap.</p>
+            <span class="pill chip sky reveal" style="--d:5">Azure Speech</span>
 
             <span class="pill chip old reveal" style="--d:6">Plain reader</span><span class="conn reveal" style="--d:6"></span>
-            <span class="pill chip lavender reveal" style="--d:6">Story character + scene</span><p class="reveal" style="--d:6">Feels personal, always kid-safe, free.</p>
+            <span class="pill chip lavender reveal" style="--d:6">Story character + scene</span>
         </div>
     </div>
 </section>
 
 <!-- =============================================
-     7. PROCESS: MEASURING THE AI
+     9. PROCESS: MEASURING THE AI
      ============================================= -->
 <section class="slide" style="--g1: rgba(232,93,78,.12); --g2: rgba(196,217,78,.22)">
     <div class="grain"></div>
@@ -638,15 +723,15 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
 </section>
 
 <!-- =============================================
-     8. PROCESS: WHAT WE LEARNED
+     10. PROCESS: WHAT WE LEARNED
      ============================================= -->
 <section class="slide" style="--g1: rgba(197,181,224,.25); --g2: rgba(168,230,207,.2)">
     <!-- Speaker notes:
          - Over-scope: Sprint 1 asked for every component AND integration in two weeks. Integration then got
            its own sprint, and slack was scheduled (Sprint 4 week 1).
-         - Meetings: an unheld 30-minute meeting was Sprint 1's hardest blocker; the word list took three sprints
-           to sign off. We turned meetings into "gates" with deadlines.
-         - Real calls found a broken WAV length header, a different result shape, and JSON in a code fence.
+         - Decisions: every decision was logged in planning.md with a date and its reasoning.
+         - Real users: the grade 1 testers surfaced line-start false alarms that automated tests couldn't.
+         - AI fallback: with children, the app must never show an error; after 3 failed tries a backup story is used.
          - Future work: contract first; isolate each external service behind one function (Speechace -> Azure
            changed one function); always a safe AI fallback with children; write decisions down; keep open work in one list. -->
     <div class="grain"></div>
@@ -656,16 +741,16 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
             <h2 class="reveal" style="--d:1">What we learned</h2>
         </div>
         <div class="grid-2" style="gap:30px 40px">
-            <div class="card reveal" style="--d:2; padding:30px 40px"><h3>Don't over-scope</h3><p>Parts without integration aren't a product.</p></div>
-            <div class="card reveal" style="--d:3; padding:30px 40px"><h3>Meetings lag code</h3><p>An unheld meeting can block a whole feature.</p></div>
-            <div class="card reveal" style="--d:4; padding:30px 40px"><h3>Real calls find real bugs</h3><p>Live Azure and Claude calls broke what mocks passed.</p></div>
-            <div class="card reveal" style="--d:5; padding:30px 40px"><h3>Measure before and after</h3><p>Numbers showed a trade-off, not a regression.</p></div>
+            <div class="card lesson reveal" style="--d:2"><h3>Don't over-scope</h3></div>
+            <div class="card lesson reveal" style="--d:3"><h3>Write decisions down</h3></div>
+            <div class="card lesson reveal" style="--d:4"><h3>Test with real users early</h3></div>
+            <div class="card lesson reveal" style="--d:5"><h3>Always have an AI fallback</h3></div>
         </div>
     </div>
 </section>
 
 <!-- =============================================
-     9. FINAL PRODUCT: FUNCTIONAL DESIGN (FLOW OF CONTROL)
+     11. FINAL PRODUCT: FUNCTIONAL DESIGN (FLOW OF CONTROL)
      ============================================= -->
 <section class="slide" style="--g1: rgba(196,217,78,.18); --g2: rgba(197,181,224,.25)">
     <!-- Speaker notes:
@@ -682,7 +767,7 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
         <div class="loop">
         <div class="flow reveal" style="--d:2">
             <div class="dnode end-l">Child reads a line</div><span class="conn"></span>
-            <div class="dnode">Azure scores each word<small>mastered · shaky · missed</small></div><span class="conn"></span>
+            <div class="dnode">Azure scores each word<small>mastered · missed</small></div><span class="conn"></span>
             <div class="dnode">Pattern mastery updates</div><span class="conn"></span>
             <div class="dnode end-r">Pick patterns<small>2 reinforce + 2 stretch</small></div>
         </div>
@@ -697,7 +782,7 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
 </section>
 
 <!-- =============================================
-     10. FINAL PRODUCT: SYSTEM ARCHITECTURE
+     12. FINAL PRODUCT: SYSTEM ARCHITECTURE
      ============================================= -->
 <section class="slide" style="--g1: rgba(139,180,247,.2); --g2: rgba(196,217,78,.18)">
     <!-- Speaker notes:
@@ -735,7 +820,7 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
 </section>
 
 <!-- =============================================
-     11. FINAL PRODUCT: VISUAL / UX DESIGN
+     13. FINAL PRODUCT: VISUAL / UX DESIGN
      ============================================= -->
 <section class="slide" style="--g1: rgba(245,184,149,.25); --g2: rgba(168,230,207,.25)">
     <!-- Speaker notes:
@@ -745,34 +830,28 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
          - Simple useState screen switch, no router: login -> role -> PIN -> reader or dashboard. -->
     <div class="grain"></div>
     <div class="content">
-        <div class="head" style="margin-bottom:50px">
+        <div class="head" style="margin-bottom:40px">
             <span class="pill tag reveal">Final product · Visual &amp; UX design</span>
             <h2 class="reveal" style="--d:1">Designed for a six-year-old</h2>
         </div>
-        <div class="grid-2" style="grid-template-columns: 1fr 1fr; gap:70px; align-items:start">
-            <div class="card reveal pop" style="--d:2">
-                <div class="subtitle" style="font-size:18px">What the child sees</div>
-                <div class="reader-line">
-                    <span class="word good">The</span><span class="word good">frog</span><span class="word retry">wished</span><span class="word good">to</span><span class="word retry">chat</span>
-                </div>
-                <div class="row">
-                    <span class="pill chip" style="background:var(--app-good)">Read well</span>
-                    <span class="pill chip" style="background:var(--app-retry)">Try again</span>
-                </div>
-            </div>
-            <div class="list">
-                <span class="pill chip reveal" style="--d:3"><b>Black &amp; white</b> with soft pastels: text stays readable</span>
-                <span class="pill chip reveal" style="--d:4">The <b>mic</b> is the biggest tap target</span>
-                <span class="pill chip reveal" style="--d:5"><b>No child login</b>: pick a profile, type a PIN</span>
-                <span class="pill chip reveal" style="--d:6"><b>Six story scenes</b> made with CSS only</span>
-                <div class="todo reveal" style="--d:7">Add a screenshot of the login / PIN screens and early mockups</div>
-            </div>
+        <div class="compare">
+            <figure class="reveal pop" style="--d:2"><div class="frame"><img src="../ReadME_assets/FirstUI.png" alt="First version of the reader: plain text, MIC button, Hear it and Next line buttons"></div>
+                <figcaption class="pill chip peach">First version</figcaption></figure>
+            <span class="conn reveal" style="--d:3"></span>
+            <figure class="reveal pop" style="--d:4"><div class="frame"><img src="../ReadME_assets/AudioScoring.gif" alt="Current reader: character, themed scene and scored words"></div>
+                <figcaption class="pill chip lime">Now</figcaption></figure>
+        </div>
+        <div class="list ux-chips">
+            <span class="pill chip reveal" style="--d:5"><b>Black &amp; white</b> with soft pastels: text stays readable</span>
+            <span class="pill chip reveal" style="--d:6">The <b>mic</b> is the biggest tap target</span>
+            <span class="pill chip reveal" style="--d:7"><b>No child login</b>: pick a profile, type a PIN</span>
+            <span class="pill chip reveal" style="--d:8"><b>Six story scenes</b> made with CSS only</span>
         </div>
     </div>
 </section>
 
 <!-- =============================================
-     12. TESTING: HOW WE TESTED
+     14. TESTING: HOW WE TESTED
      ============================================= -->
 <section class="slide" style="--g1: rgba(139,180,247,.2); --g2: rgba(232,93,78,.12)">
     <!-- Speaker notes:
@@ -804,7 +883,7 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
 </section>
 
 <!-- =============================================
-     13. TESTING: WHAT WE FOUND
+     15. TESTING: WHAT WE FOUND
      ============================================= -->
 <section class="slide" style="--g1: rgba(232,93,78,.12); --g2: rgba(196,217,78,.2)">
     <!-- Speaker notes:
@@ -844,7 +923,7 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
 </section>
 
 <!-- =============================================
-     14. FUTURE WORK
+     16. FUTURE WORK
      ============================================= -->
 <section class="slide" style="--g1: rgba(160,108,232,.14); --g2: rgba(196,217,78,.2)">
     <!-- Speaker notes:
@@ -871,7 +950,6 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
                     <span class="pill chip">Check the login token on every route</span>
                     <span class="pill chip">Fix line-start false alarms</span>
                 </div>
-                <div class="todo" style="margin-top:24px">Hosting target: who uses it first, where it runs, and when</div>
             </div>
             <div class="future-col reveal" style="--d:3">
                 <h3>Future iterations</h3>
@@ -887,7 +965,7 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
 </section>
 
 <!-- =============================================
-     15. FINAL PRODUCT: DEMO
+     17. FINAL PRODUCT: DEMO
      ============================================= -->
 <section class="slide" style="--g1: rgba(139,180,247,.2); --g2: rgba(242,209,96,.2)">
     <!-- Speaker notes:
@@ -922,7 +1000,7 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
 </section>
 
 <!-- =============================================
-     16. CLOSING
+     18. CLOSING
      ============================================= -->
 <section class="slide" style="--g1: rgba(242,209,96,.28); --g2: rgba(232,93,78,.14)">
     <div class="grain"></div>
@@ -1028,7 +1106,7 @@ new SlidePresentation();
    =========================================== */
 const editToggle = document.getElementById('editToggle');
 const hotzone = document.querySelector('.edit-hotzone');
-const editable = document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide .pill, .slide .todo, .slide .word');
+const editable = document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide .pill, .slide .todo');
 let hideTimeout = null;
 
 function toggleEdit() {
