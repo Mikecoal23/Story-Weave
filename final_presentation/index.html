@@ -361,7 +361,14 @@ code { font-family: var(--font-body); font-weight: 600; }
     border-left: 14px solid var(--ink); border-top: 10px solid transparent; border-bottom: 10px solid transparent;
 }
 .flow.rev .conn::after { right: auto; left: -4px; border-left: none; border-right: 14px solid var(--ink); }
-.conn-down { width: 4px; height: 50px; background: var(--ink); margin: 12px 120px 12px auto; position: relative; }
+.conn-down { width: 4px; height: 50px; background: var(--ink); position: relative; }
+.conn-down.up { transform: rotate(180deg); }
+/* Loop diagram: fixed width, centered; end nodes share a width so the vertical arrows line up */
+.loop { width: 1560px; align-self: center; }
+.loop .conn { flex: 1 1 auto; }
+.loop .end-l { width: 300px; }
+.loop .end-r { width: 330px; }
+.loop-links { display: flex; justify-content: space-between; padding: 12px 163px 12px 148px; }   /* half of each end node, minus half the 4px arrow */
 .conn-down::after { content: ""; position: absolute; bottom: -4px; left: -8px; border-top: 14px solid var(--ink); border-left: 10px solid transparent; border-right: 10px solid transparent; }
 
 /* --- Design iteration: before -> after rows --- */
@@ -672,17 +679,19 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
             <span class="pill tag reveal">Final product · Functional design</span>
             <h2 class="reveal" style="--d:1">The adaptive loop</h2>
         </div>
+        <div class="loop">
         <div class="flow reveal" style="--d:2">
-            <div class="dnode">Child reads a line</div><span class="conn"></span>
+            <div class="dnode end-l">Child reads a line</div><span class="conn"></span>
             <div class="dnode">Azure scores each word<small>mastered · shaky · missed</small></div><span class="conn"></span>
             <div class="dnode">Pattern mastery updates</div><span class="conn"></span>
-            <div class="dnode">Pick patterns<small>2 reinforce + 2 stretch</small></div>
+            <div class="dnode end-r">Pick patterns<small>2 reinforce + 2 stretch</small></div>
         </div>
-        <div class="conn-down reveal" style="--d:3"></div>
+        <div class="loop-links reveal" style="--d:3"><span class="conn-down up"></span><span class="conn-down"></span></div>
         <div class="flow rev reveal" style="--d:4">
-            <div class="dnode">Claude drafts a story</div><span class="conn"></span>
+            <div class="dnode end-r">Claude drafts a story</div><span class="conn"></span>
             <div class="dnode">Every word validated<small>retry edits the draft</small></div><span class="conn"></span>
-            <div class="dnode">New story<small>backup after 3 fails</small></div>
+            <div class="dnode end-l">New story<small>backup after 3 fails</small></div>
+        </div>
         </div>
     </div>
 </section>
