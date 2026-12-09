@@ -1,4 +1,5 @@
 import json
+import re
 from collections.abc import Sequence
 
 import anthropic
@@ -28,6 +29,11 @@ CHARACTERS = (
     "bug",
     "ship",
     "default",
+)
+
+# Same list as spaceWords in the frontend's ChildApp.tsx.
+_SPACE_WORDS = re.compile(
+    r"\b(space|spaceship|sky|planets?|rockets?|aliens?|astronauts?)\b", re.IGNORECASE
 )
 
 
@@ -138,6 +144,11 @@ def generate_story_draft(
     character = data.get("character")
     if character not in CHARACTERS:
         character = "default"
+    # The model sometimes picks "ship" (the sea) or nothing for a space story despite the prompt.
+    if character in ("ship", "default") and _SPACE_WORDS.search(
+        f"{data['theme']} {' '.join(lines)}"
+    ):
+        character = "rocket"
     return DraftStory(
         title=data["title"],
         theme=data["theme"],

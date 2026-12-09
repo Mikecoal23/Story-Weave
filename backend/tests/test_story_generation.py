@@ -79,6 +79,31 @@ def test_generate_story_draft_uses_default_for_an_unknown_or_missing_character(
     assert draft.character == "default"
 
 
+@pytest.mark.parametrize("character", ["ship", "zzz"])
+@patch("app.services.story_generation.anthropic.Anthropic")
+def test_generate_story_draft_uses_rocket_for_a_space_story(
+    mock_anthropic_cls: MagicMock, character: str
+) -> None:
+    mock_anthropic_cls.return_value.messages.create.return_value = fake_response(
+        {"title": "T", "theme": "t", "character": character, "lines": ["A big ship is in the sky."]}
+    )
+
+    draft = generate_story_draft([make_pattern("digraph_sh", "SH", ["ship"])], (), frozenset())
+
+    assert draft.character == "rocket"
+
+
+@patch("app.services.story_generation.anthropic.Anthropic")
+def test_generate_story_draft_keeps_ship_for_a_sea_story(mock_anthropic_cls: MagicMock) -> None:
+    mock_anthropic_cls.return_value.messages.create.return_value = fake_response(
+        {"title": "T", "theme": "t", "character": "ship", "lines": ["A ship is on the sea."]}
+    )
+
+    draft = generate_story_draft([make_pattern("digraph_sh", "SH", ["ship"])], (), frozenset())
+
+    assert draft.character == "ship"
+
+
 @patch("app.services.story_generation.anthropic.Anthropic")
 def test_generate_story_draft_accepts_json_wrapped_in_a_code_fence(
     mock_anthropic_cls: MagicMock,
