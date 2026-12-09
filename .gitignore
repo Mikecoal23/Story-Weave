@@ -443,3 +443,7 @@ FodyWeavers.xsd
 *.msp
 .neon
 .env.local
+
+# Markdowns
+docs/
+planning.md
