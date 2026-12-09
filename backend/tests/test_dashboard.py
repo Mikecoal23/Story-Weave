@@ -127,6 +127,7 @@ def test_child_with_no_data_gets_empty_dashboard(db: Session) -> None:
 
     assert response.status_code == 200
     body = response.json()
+    assert body["has_read"] is False
     assert body["sessions"] == 0
     assert body["last_story"] is None
     assert body["strongest"] is None
@@ -148,8 +149,11 @@ def test_child_with_sessions_and_mastery(db: Session) -> None:
     add_attempt(db, recent, line, "ship.", "shaky", now - timedelta(minutes=20), 2)
     add_attempt(db, recent, line, "Chop,", "missed", now - timedelta(minutes=10), 3)
     add_attempt(db, recent, line, "ship", "missed", now - timedelta(minutes=5), 4)
-    # Doesn't count: this week but nothing was scored.
-    make_session(db, child, "Unread Story", now - timedelta(hours=3))
+    # One-letter words aren't worth practising, so "A" is left out of try_at_home.
+    add_attempt(db, recent, line, "A", "missed", now - timedelta(minutes=4), 5)
+    # Doesn't count: this week but nothing was scored. It's the newest session, but it isn't
+    # the last story either, because nothing in it was read.
+    make_session(db, child, "Unread Story", now - timedelta(minutes=1))
     # Doesn't count: scored, but older than 7 days.
     old, old_line = make_session(db, child, "Old Story", now - timedelta(days=10))
     add_attempt(db, old, old_line, "old", "missed", now - timedelta(days=10))
@@ -178,11 +182,77 @@ def test_child_with_sessions_and_mastery(db: Session) -> None:
 
     assert response.status_code == 200
     assert response.json() == {
+        "has_read": True,
         "sessions": 1,
         "last_story": "New Story",
         "working_on": [p2.label, p3.label],  # p1 is mastered, so the next two unmastered
         "strongest": p1.label,
-        "patterns": [{"label": p1.label, "fill": 90}, {"label": p2.label, "fill": 50}],
+        # Bars use the engine's confidence, (correct + 1) / (attempts + 2), not the stored
+        # score: 9 of 10 is 10/12 (83%), 2 of 4 is 3/6 (50%).
+        "patterns": [{"label": p1.label, "fill": 83}, {"label": p2.label, "fill": 50}],
         # Newest first, punctuation stripped, no repeats; "the" was mastered so it is left out.
         "try_at_home": ["ship", "chop", "old"],
     }
+
+
+def test_child_who_last_read_9_days_ago_still_shows_their_progress(db: Session) -> None:
+    # B3: the weekly count is 0, but the child has read, so the dashboard must say so
+    # and keep the last story, the bars and the practice words.
+    child = make_child(db)
+    now = datetime.now(UTC)
+    p1 = patterns(db)[0]
+    old, line = make_session(db, child, "Old Story", now - timedelta(days=9))
+    add_attempt(db, old, line, "ship.", "missed", now - timedelta(days=9))
+    db.add(
+        PhonicsMastery(
+            child_id=child.id,
+            phonics_pattern_id=p1.phonics_pattern_id,
+            mastery_score=0.5,
+            attempts_count=2,
+            correct_count=1,
+        )
+    )
+    db.flush()
+
+    body = _get_dashboard(db, child.id).json()
+
+    assert body["has_read"] is True
+    assert body["sessions"] == 0
+    assert body["last_story"] == "Old Story"
+    assert body["patterns"] == [{"label": p1.label, "fill": 50}]
+    assert body["try_at_home"] == ["ship"]
+
+
+def test_child_with_only_an_unread_session_has_not_read(db: Session) -> None:
+    # Like Leo: a story was opened but no word was scored.
+    child = make_child(db)
+    make_session(db, child, "Unread Story", datetime.now(UTC) - timedelta(hours=1))
+
+    body = _get_dashboard(db, child.id).json()
+
+    assert body["has_read"] is False
+    assert body["sessions"] == 0
+    assert body["last_story"] is None
+    assert body["patterns"] == []
+
+
+def test_strongest_uses_the_engines_mastery_rule(db: Session) -> None:
+    # 4 out of 5: the stored score is 0.8, but the engine's confidence is 5/7 (0.71), so the
+    # pattern is still being worked on and must not also show as strongest.
+    child = make_child(db)
+    p1 = patterns(db)[0]
+    db.add(
+        PhonicsMastery(
+            child_id=child.id,
+            phonics_pattern_id=p1.phonics_pattern_id,
+            mastery_score=0.8,
+            attempts_count=5,
+            correct_count=4,
+        )
+    )
+    db.flush()
+
+    body = _get_dashboard(db, child.id).json()
+
+    assert p1.label in body["working_on"]
+    assert body["strongest"] is None

@@ -3,6 +3,7 @@
 from collections.abc import Generator
 
 import pytest
+from cryptography.fernet import Fernet
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from support import throwaway_schema
@@ -42,7 +43,8 @@ TABLES = [
 
 
 @pytest.fixture
-def db() -> Generator[Session, None, None]:
+def db(monkeypatch) -> Generator[Session, None, None]:
+    monkeypatch.setattr(settings, "pin_encryption_key", Fernet.generate_key().decode())
     with throwaway_schema(
         "dev_fixtures_test", TABLES, not_tested="scripts.dev_fixtures"
     ) as session:
@@ -117,6 +119,20 @@ def test_existing_rows_are_never_modified(db: Session) -> None:
     seed_fixtures(db)
 
     assert db.get(Child, MIA_ID).display_name == "Renamed"  # type: ignore[union-attr]
+
+
+def test_the_fixture_story_is_stored_as_a_fallback_and_an_existing_row_keeps_its_source(
+    db: Session,
+) -> None:
+    seed_fixtures(db)
+    story = db.get(Story, STORY_ID)
+    assert story.source == "fallback"  # type: ignore[union-attr]
+    story.source = None  # type: ignore[union-attr]  # like a row from before the column existed
+    db.flush()
+
+    seed_fixtures(db)
+
+    assert db.get(Story, STORY_ID).source is None  # type: ignore[union-attr]
 
 
 def test_refuses_to_run_before_the_vocabulary_is_seeded(empty_db: Session) -> None:

@@ -49,6 +49,21 @@ def test_convert_to_wav_rejects_audio_ffmpeg_cannot_decode() -> None:
         scoring._convert_to_wav(b"this is not audio")
 
 
+def test_convert_to_wav_reports_when_ffmpeg_is_not_configured(monkeypatch) -> None:
+    monkeypatch.setattr(scoring.shutil, "which", lambda _: None)
+
+    with pytest.raises(scoring.AudioAssessmentNotConfiguredError, match="not configured"):
+        scoring._convert_to_wav(b"audio")
+
+
+def test_score_line_audio_reports_missing_azure_configuration(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "azure_speech_key", None)
+    monkeypatch.setattr(settings, "azure_speech_region", "test-region")
+
+    with pytest.raises(scoring.AudioAssessmentNotConfiguredError, match="not configured"):
+        scoring.score_line_audio(b"audio", "ship")
+
+
 def fake_speech_sdk(result_json: str) -> MagicMock:
     sdk = MagicMock()
     sdk.ResultReason = SimpleNamespace(NoMatch="no-match", Canceled="canceled", Recognized="ok")
@@ -90,6 +105,24 @@ def test_score_line_audio_reads_the_azure_json_from_the_properties_dict(monkeypa
     assert [(w.expected_word, w.recognized_word, w.status) for w in result.words] == [
         ("ship", "ship", "mastered")
     ]
+
+
+@needs_ffmpeg
+def test_score_line_audio_says_no_speech_when_azure_hears_nothing(monkeypatch) -> None:
+    # It used to return every word "missed", which was saved and counted against mastery.
+    monkeypatch.setattr(settings, "azure_speech_key", "test-key")
+    monkeypatch.setattr(settings, "azure_speech_region", "test-region")
+    sdk = fake_speech_sdk("{}")
+    sdk.SpeechRecognizer.return_value.recognize_once.return_value = SimpleNamespace(
+        reason="no-match", properties={}
+    )
+    cognitiveservices = SimpleNamespace(speech=sdk)
+    monkeypatch.setitem(sys.modules, "azure", SimpleNamespace(cognitiveservices=cognitiveservices))
+    monkeypatch.setitem(sys.modules, "azure.cognitiveservices", cognitiveservices)
+    monkeypatch.setitem(sys.modules, "azure.cognitiveservices.speech", sdk)
+
+    with pytest.raises(scoring.NoSpeechHeardError):
+        scoring.score_line_audio(make_wav(1.0), "A ship.")
 
 
 @needs_ffmpeg
