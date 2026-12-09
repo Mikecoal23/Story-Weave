@@ -365,10 +365,30 @@ code { font-family: var(--font-body); font-weight: 600; }
 .flow.rev .conn::after { right: auto; left: -4px; border-left: none; border-right: 14px solid var(--ink); }
 .conn-down { width: 4px; height: 50px; background: var(--ink); margin: 12px 120px 12px auto; position: relative; }
 .conn-down::after { content: ""; position: absolute; bottom: -4px; left: -8px; border-top: 14px solid var(--ink); border-left: 10px solid transparent; border-right: 10px solid transparent; }
-.arch { display: grid; grid-template-columns: 1fr 70px 1fr 70px 1fr; align-items: center; margin-top: 56px; }
-.arch .card { padding: 28px 34px; }
-.arch .card p { font-size: 22px; margin-top: 8px; line-height: 1.4; }
-.arch .swap { text-align: center; font-size: 40px; font-weight: 700; }
+
+/* --- Design iteration: before -> after rows --- */
+.iter { display: grid; grid-template-columns: max-content 110px max-content 1fr; align-items: center; row-gap: 26px; }
+.iter .chip { text-transform: none; letter-spacing: 0; font-size: 24px; font-weight: 600; padding: 16px 28px; justify-self: start; }
+.iter .old { background: transparent; text-decoration: line-through; color: rgba(26,26,26,.5); box-shadow: none; }
+.iter .conn { width: 56px; justify-self: center; }
+.iter p { font-size: 24px; line-height: 1.35; padding-left: 50px; }
+
+/* --- Architecture diagram --- */
+.arch-diagram { display: grid; grid-template-columns: 330px 190px 560px 190px 1fr; grid-template-rows: auto auto auto 70px auto; align-items: center; }
+.arch-diagram .card { padding: 26px 30px; }
+.arch-diagram .card p { font-size: 20px; margin-top: 8px; line-height: 1.4; }
+.arch-diagram h3 { font-size: 32px; }
+.arch-diagram .ext { padding: 18px 26px; margin: 10px 0; }
+.arch-diagram .ext h3 { font-size: 28px; }
+.services { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.services .chip { font-size: 15px; padding: 10px 18px; }
+.link { text-align: center; padding: 0 14px; }
+.link small { display: block; font-size: 15px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(26,26,26,.65); margin-bottom: 10px; line-height: 1.3; }
+.link .conn { display: block; margin: 0 4px; width: auto; }
+.conn.both::before { content: ""; position: absolute; left: -4px; top: -8px; border-right: 14px solid var(--ink); border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
+.down-link { display: flex; align-items: center; gap: 18px; justify-content: center; }
+.down-link .conn-down { margin: 0; height: 56px; }
+.down-link small { font-size: 15px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(26,26,26,.65); }
 
 /* --- Slide 10: Scored line --- */
 .reader-line { display: flex; flex-wrap: wrap; gap: 18px; margin: 10px 0 30px; }
@@ -382,17 +402,17 @@ code { font-family: var(--font-body); font-weight: 600; }
 .list .chip { display: block; white-space: normal; text-transform: none; letter-spacing: 0; font-size: 26px; font-weight: 500; padding: 20px 32px; justify-content: flex-start; }
 .list .chip b { font-weight: 700; }
 
-/* --- Slide 11: Stat pills --- */
+/* --- Testing slides: Stat pills --- */
 .stat-card { text-align: left; }
 .stat { font-size: 104px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
 .stat-label { font-size: 20px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; margin-top: 16px; }
 .stat-bar { width: 50px; height: 6px; border-radius: 9999px; margin-top: 22px; }
 
-/* --- Slide 12: Future lists --- */
+/* --- Future work: lists --- */
 .future-col h3 { margin-bottom: 26px; }
 .future-col .list .chip { font-size: 24px; padding: 16px 28px; }
 
-/* --- Slide 13: Team --- */
+/* --- Closing: Team --- */
 .team .card { padding: 30px 34px; }
 .team .card p { font-size: 22px; line-height: 1.4; }
 
@@ -472,9 +492,7 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
             <span class="pill chip mint">Grades 1–3 · learning phonics</span>
             <span class="pill chip lavender">#1 app-store complaint: repetitive content</span>
             <span class="pill chip peach">Caregivers can't see what's hard</span>
-        </div>
-        <div class="todo reveal" style="--d:4; margin-top:40px; max-width:1300px">Add the second most common complaint from the app-store scrape, and any data on how many early readers struggle</div>
-    </div>
+        </div>    </div>
 </section>
 
 <!-- =============================================
@@ -490,13 +508,9 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
         <div class="grid-2">
             <div class="card reveal" style="--d:2"><h3>To us</h3>
                 <div class="todo" style="margin-top:16px">Why each of us chose this problem</div></div>
-            <div class="card reveal" style="--d:3"><h3>To our school</h3>
-                <div class="todo" style="margin-top:16px">How this connects to the school / program</div></div>
-            <div class="card reveal" style="--d:4"><h3>To families</h3>
+            <div class="card reveal" style="--d:3"><h3>To families</h3>
                 <p>A plain-language view of what their child is working on, without a teacher's training.</p>
                 <div class="todo" style="margin-top:12px">Which communities benefit most</div></div>
-            <div class="card reveal" style="--d:5"><h3>To society</h3>
-                <div class="todo" style="margin-top:16px">Early literacy facts: why reading by grade 3 matters (cite a source)</div></div>
         </div>
     </div>
 </section>
@@ -524,7 +538,7 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
                 <p>An AI writes a fresh story, checked word by word against 846 early-reader words.</p></div>
         </div>
         <div class="reveal" style="--d:6; margin-top:56px">
-            <span class="pill chip yellow" style="font-size:20px">AI can't stay in the word list? A pre-written story steps in. No child ever sees an error.</span>
+            <span class="pill chip yellow" style="font-size:20px">AI can't stay in the word list? A pre-written fallback story is displayed instead.</span>
         </div>
     </div>
 </section>
@@ -538,10 +552,7 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
          Sprint 2: one path end to end. Azure scoring, vocabulary seed, validator + retry, UI wired to backend.
          Sprint 3: real difficulty engine, LLM pass rate 0/10 to 10/10, real dashboard, email login.
          Sprint 4: week 1 absorbed slippage (PINs, spaced repetition, characters); week 2 feature freeze + polish.
-         Every decision was logged with a date and its reasoning in planning.md.
-         Design changes: Tailwind -> plain CSS; Speechace -> Azure; story picker -> just Start;
-         no PINs -> parent + child PINs (API audit); placeholder -> email login;
-         "Hear it" any time -> only after the line is tried (so scores stay honest). -->
+         Every decision was logged with a date and its reasoning in planning.md. -->
     <div class="grain"></div>
     <div class="content">
         <div class="head">
@@ -557,15 +568,49 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
         </div>
         <div class="row reveal" style="--d:8; margin-top:80px">
             <span class="pill chip">Mid-sprint reviews</span>
-            <span class="pill chip">Definitions of done</span>
-            <span class="pill chip">Written retros</span>
             <span class="pill chip lavender">Every decision logged</span>
         </div>
     </div>
 </section>
 
 <!-- =============================================
-     6. PROCESS: MEASURING THE AI
+     6. PROCESS: HOW THE DESIGN ITERATED
+     ============================================= -->
+<section class="slide" style="--g1: rgba(245,184,149,.22); --g2: rgba(139,180,247,.18)">
+    <!-- Speaker notes:
+         - Story picker: the picked title was never used, so a child would think they chose a story when they didn't.
+         - PINs: an API audit found the dashboard was open to anyone, and siblings could read under each other's profiles.
+         - "Hear it": hearing the line first lets a child copy the sound instead of decoding, which makes scores dishonest.
+         - Speechace -> Azure: owner's call for pronunciation assessment; the isolated score_line_audio function made the swap cheap.
+         - Characters: makes each story feel personal; a fixed emoji list is always kid-safe, free, and needs no API key.
+         - Also: Tailwind -> plain CSS (~15 components already built in plain CSS); placeholder login -> email login + create account. -->
+    <div class="grain"></div>
+    <div class="content">
+        <div class="head" style="margin-bottom:50px">
+            <span class="pill tag reveal">Design &amp; development process</span>
+            <h2 class="reveal" style="--d:1">How the design <em>iterated</em></h2>
+        </div>
+        <div class="iter">
+            <span class="pill chip old reveal" style="--d:2">Story picker on Start</span><span class="conn reveal" style="--d:2"></span>
+            <span class="pill chip yellow reveal" style="--d:2">Just a Start button</span><p class="reveal" style="--d:2">The picked title was never used.</p>
+
+            <span class="pill chip old reveal" style="--d:3">Dashboard open to anyone</span><span class="conn reveal" style="--d:3"></span>
+            <span class="pill chip coral reveal" style="--d:3">Parent + child PINs</span><p class="reveal" style="--d:3">Found by auditing our own API.</p>
+
+            <span class="pill chip old reveal" style="--d:4">"Hear it" any time</span><span class="conn reveal" style="--d:4"></span>
+            <span class="pill chip lime reveal" style="--d:4">Only after trying the line</span><p class="reveal" style="--d:4">Keeps scores honest: decode, don't copy.</p>
+
+            <span class="pill chip old reveal" style="--d:5">Speechace</span><span class="conn reveal" style="--d:5"></span>
+            <span class="pill chip sky reveal" style="--d:5">Azure Speech</span><p class="reveal" style="--d:5">One isolated function made the swap cheap.</p>
+
+            <span class="pill chip old reveal" style="--d:6">Plain reader</span><span class="conn reveal" style="--d:6"></span>
+            <span class="pill chip lavender reveal" style="--d:6">Story character + scene</span><p class="reveal" style="--d:6">Feels personal, always kid-safe, free.</p>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     7. PROCESS: MEASURING THE AI
      ============================================= -->
 <section class="slide" style="--g1: rgba(232,93,78,.12); --g2: rgba(196,217,78,.22)">
     <div class="grain"></div>
@@ -592,7 +637,7 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
 </section>
 
 <!-- =============================================
-     7. PROCESS: WHAT WE LEARNED
+     8. PROCESS: WHAT WE LEARNED
      ============================================= -->
 <section class="slide" style="--g1: rgba(197,181,224,.25); --g2: rgba(168,230,207,.2)">
     <!-- Speaker notes:
@@ -621,44 +666,11 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
             <span class="pill chip sky">Isolate services</span>
             <span class="pill chip yellow">Safe AI fallback</span>
             <span class="pill chip peach">Write decisions down</span>
-        </div>
-        <div class="todo reveal" style="--d:8; margin-top:28px; display:inline-block">Add a personal takeaway from each team member</div>
-    </div>
+        </div>    </div>
 </section>
 
 <!-- =============================================
-     8. FINAL PRODUCT: DEMO
-     ============================================= -->
-<section class="slide" style="--g1: rgba(139,180,247,.2); --g2: rgba(242,209,96,.2)">
-    <!-- Speaker notes:
-         - Reading: tap the mic, read one line, feedback after the line. "Hear the Sentence" unlocks only after trying.
-         - Stories: Claude Haiku 4.5 writes each one; every word checked, retried up to 3 times, then a pre-written fallback.
-         - Themes: the story picks one of 14 characters, shown as an emoji with a matching CSS background scene.
-         - Dashboard: weekly sessions, patterns in progress, strongest pattern, words to try at home.
-         - Also: tap a word for a Merriam-Webster definition; 4-digit parent and child PINs. -->
-    <div class="grain"></div>
-    <div class="content demo-layout">
-        <div>
-            <span class="pill tag reveal">Final product · Demo</span>
-            <h2 class="reveal" style="--d:1; margin-top:30px">See it <em>work</em></h2>
-            <div class="accent-line reveal" style="--d:2"></div>
-            <p class="reveal" style="--d:3">Read a line. Get feedback. Earn a brand-new story.</p>
-        </div>
-        <div class="demo-grid">
-            <figure class="reveal pop" style="--d:2"><div class="frame"><img src="../ReadME_assets/AudioScoring.gif" alt="Words scored mint and coral after reading a line"></div>
-                <figcaption class="pill chip lime">Read-aloud scoring</figcaption></figure>
-            <figure class="reveal pop" style="--d:3"><div class="frame"><img src="../ReadME_assets/StoryGeneration.gif" alt="A story generating after a few seconds"></div>
-                <figcaption class="pill chip yellow">New story in seconds</figcaption></figure>
-            <figure class="reveal pop" style="--d:4"><div class="frame"><img src="../ReadME_assets/ThemeGeneration.gif" alt="Reader background matching the story's character"></div>
-                <figcaption class="pill chip lavender">Themed reader</figcaption></figure>
-            <figure class="reveal pop" style="--d:5"><div class="frame"><img src="../ReadME_assets/ParentDash.gif" alt="Parent dashboard with reading stats and missed words"></div>
-                <figcaption class="pill chip sky">Parent dashboard</figcaption></figure>
-        </div>
-    </div>
-</section>
-
-<!-- =============================================
-     9. FINAL PRODUCT: FUNCTIONAL DESIGN + ARCHITECTURE
+     9. FINAL PRODUCT: FUNCTIONAL DESIGN (FLOW OF CONTROL)
      ============================================= -->
 <section class="slide" style="--g1: rgba(196,217,78,.18); --g2: rgba(197,181,224,.25)">
     <!-- Speaker notes:
@@ -666,14 +678,11 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
            so a short lucky run counts for less.
          - Reinforce picks mastered patterns practised longest ago (spaced repetition). Stretch picks the next 2
            unmastered patterns in teaching order. Re-reading a line replaces the earlier read.
-         - Frontend: React 19 + TypeScript (Vite), plain CSS, MediaRecorder per line, fetch through one request().
-         - Backend: FastAPI (Python 3.12, uv), SQLAlchemy + Alembic. Database: PostgreSQL 17, Docker locally, Neon shared.
-         - Azure audio converted to WAV with FFmpeg. Claude: 15 s timeout, chosen for low cost and latency.
-         - Each external service sits behind one isolated function so it can be swapped later. -->
+-->
     <div class="grain"></div>
     <div class="content">
         <div class="head" style="margin-bottom:44px">
-            <span class="pill tag reveal">Final product · How it works</span>
+            <span class="pill tag reveal">Final product · Functional design</span>
             <h2 class="reveal" style="--d:1">The adaptive <em>loop</em></h2>
         </div>
         <div class="flow reveal" style="--d:2">
@@ -688,18 +697,49 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
             <div class="dnode">Every word validated<small>retry edits the draft</small></div><span class="conn"></span>
             <div class="dnode">New story<small>backup after 3 fails</small></div>
         </div>
-        <div class="arch reveal" style="--d:6">
-            <div class="card"><h3>Frontend</h3><p>React 19 + TypeScript</p></div>
-            <div class="swap">⇄</div>
-            <div class="card"><h3>Backend</h3><p>FastAPI · Azure · Claude</p></div>
-            <div class="swap">⇄</div>
-            <div class="card"><h3>Database</h3><p>PostgreSQL 17 · 13 tables</p></div>
+    </div>
+</section>
+
+<!-- =============================================
+     10. FINAL PRODUCT: SYSTEM ARCHITECTURE
+     ============================================= -->
+<section class="slide" style="--g1: rgba(139,180,247,.2); --g2: rgba(196,217,78,.18)">
+    <!-- Speaker notes:
+         - Frontend: React 19 + TypeScript (Vite), plain CSS, MediaRecorder records each line, every call goes through one request() helper.
+         - Backend: FastAPI (Python 3.12, uv), SQLAlchemy + Alembic migrations.
+         - Database: PostgreSQL 17, 13 tables. Docker locally, Neon for the shared dev/demo database.
+         - Azure: audio converted to WAV with FFmpeg before pronunciation assessment.
+         - Claude Haiku 4.5: 15 s timeout per call; chosen for low cost and latency since the loop may call it several times.
+         - Each external service sits behind one isolated function, so it can be swapped or moved to a queue later. -->
+    <div class="grain"></div>
+    <div class="content">
+        <div class="head" style="margin-bottom:40px">
+            <span class="pill tag reveal">Final product · System architecture</span>
+            <h2 class="reveal" style="--d:1">How the pieces <em>connect</em></h2>
+        </div>
+        <div class="arch-diagram">
+            <div class="card reveal" style="--d:2; grid-column:1; grid-row:1/4"><h3>Frontend</h3><p>React 19 + TypeScript</p><p>Records one line at a time</p></div>
+            <div class="link reveal" style="--d:3; grid-column:2; grid-row:1/4"><small>HTTP / JSON<br>+ line audio</small><span class="conn both"></span></div>
+            <div class="card reveal" style="--d:3; grid-column:3; grid-row:1/4"><h3>Backend · FastAPI</h3>
+                <div class="services">
+                    <span class="pill chip">Scoring</span><span class="pill chip">Difficulty engine</span>
+                    <span class="pill chip">Story pipeline</span><span class="pill chip">Word validator</span>
+                    <span class="pill chip">Dashboard</span><span class="pill chip">PINs</span>
+                </div></div>
+            <div class="link reveal" style="--d:4; grid-column:4; grid-row:1"><small>WAV audio</small><span class="conn"></span></div>
+            <div class="link reveal" style="--d:5; grid-column:4; grid-row:2"><small>Story prompt</small><span class="conn"></span></div>
+            <div class="link reveal" style="--d:6; grid-column:4; grid-row:3"><small>Word lookup</small><span class="conn"></span></div>
+            <div class="card ext sky reveal" style="--d:4; grid-column:5; grid-row:1"><h3>Azure Speech</h3><p>Scores every word</p></div>
+            <div class="card ext yellow reveal" style="--d:5; grid-column:5; grid-row:2"><h3>Claude Haiku 4.5</h3><p>Drafts each story</p></div>
+            <div class="card ext mint reveal" style="--d:6; grid-column:5; grid-row:3"><h3>Merriam-Webster</h3><p>Definitions + audio</p></div>
+            <div class="down-link reveal" style="--d:7; grid-column:3; grid-row:4"><span class="conn-down"></span><small>SQLAlchemy</small></div>
+            <div class="card lavender reveal" style="--d:7; grid-column:3; grid-row:5"><h3>PostgreSQL 17</h3><p>13 tables · Neon for the shared demo</p></div>
         </div>
     </div>
 </section>
 
 <!-- =============================================
-     10. FINAL PRODUCT: VISUAL / UX DESIGN
+     11. FINAL PRODUCT: VISUAL / UX DESIGN
      ============================================= -->
 <section class="slide" style="--g1: rgba(245,184,149,.25); --g2: rgba(168,230,207,.25)">
     <!-- Speaker notes:
@@ -736,16 +776,17 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
 </section>
 
 <!-- =============================================
-     11. FINAL PRODUCT: TESTING
+     12. TESTING: HOW WE TESTED
      ============================================= -->
 <section class="slide" style="--g1: rgba(139,180,247,.2); --g2: rgba(232,93,78,.12)">
     <!-- Speaker notes:
-         - Tools: pytest (backend unit + database), Ruff (lint + format), ESLint + tsc on every frontend build,
-           Docker Postgres (tests never touch the shared DB), mocked SDKs (no real Azure/Claude calls, free and repeatable),
-           probe script (10 live stories per change).
-         - Also: seam tests (scoring -> mastery -> next target), real-Postgres tests for re-reads and spaced repetition,
-           full stories read aloud by hand in the browser.
-         - Known gaps: no frontend tests; one backend test fails (articulation code lost in a merge); only adult voices scored. -->
+         - Automated: pytest unit + integration tests with Azure and Claude mocked (free and repeatable),
+           Ruff lint, ESLint + tsc on every frontend build, Docker Postgres so tests never touch the shared DB.
+           293 passed, 0 failed after the last backend changes.
+         - Browser checks: a manual checklist rerun after every fix, comparing what the screen shows with the saved data.
+         - Child sessions: two grade 1 children on one laptop, placeholder names, a caregiver present, no audio kept.
+           A moderator judged every word themselves and compared it with the app's score.
+         - Known gap: still no frontend tests. -->
     <div class="grain"></div>
     <div class="content">
         <div class="head" style="margin-bottom:50px">
@@ -753,32 +794,74 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
             <h2 class="reveal" style="--d:1">How we <em>tested</em></h2>
         </div>
         <div class="grid-3" style="gap:40px">
-            <div class="card stat-card reveal pop" style="--d:2"><div class="stat" style="color:var(--coral)">267</div>
-                <div class="stat-label">Backend tests passing</div><div class="stat-bar coral"></div></div>
-            <div class="card stat-card reveal pop" style="--d:3"><div class="stat" style="color:var(--violet)">10</div>
-                <div class="stat-label">Live stories per AI change</div><div class="stat-bar violet"></div></div>
-            <div class="card stat-card reveal pop" style="--d:4"><div class="stat" style="color:var(--sky)">0</div>
-                <div class="stat-label">Paid API calls in tests</div><div class="stat-bar sky"></div></div>
+            <div class="card stat-card reveal pop" style="--d:2"><div class="stat" style="color:var(--coral)">293</div>
+                <div class="stat-label">Automated tests · 0 failed</div>
+                <p>Unit and integration tests, with Azure and Claude mocked.</p></div>
+            <div class="card stat-card reveal pop" style="--d:3"><div class="stat" style="color:var(--violet)">1</div>
+                <div class="stat-label">Browser checklist</div>
+                <p>Rerun after every fix, comparing the screen with the saved data.</p></div>
+            <div class="card stat-card reveal pop" style="--d:4"><div class="stat" style="color:var(--sky)">2</div>
+                <div class="stat-label">Grade 1 children</div>
+                <p>A caregiver present, no audio kept, every word judged by a moderator.</p></div>
         </div>
         <div class="row reveal" style="--d:6; margin-top:50px">
             <span class="pill chip">pytest</span><span class="pill chip">Ruff</span><span class="pill chip">ESLint + tsc</span>
             <span class="pill chip">Docker Postgres</span><span class="pill chip">Mocked SDKs</span>
-            <span class="pill chip peach">Gaps: no frontend tests · adult voices only</span>
         </div>
-        <div class="todo reveal" style="--d:7; margin-top:34px; display:inline-block">Usability session results with child and caregiver testers (if held)</div>
     </div>
 </section>
 
 <!-- =============================================
-     12. FUTURE WORK
+     13. TESTING: WHAT WE FOUND
+     ============================================= -->
+<section class="slide" style="--g1: rgba(232,93,78,.12); --g2: rgba(196,217,78,.2)">
+    <!-- Speaker notes:
+         - Child A: strong reader with a slight lisp. Said it was easy, understood the colours, enjoyed it a lot,
+           but was confused when words turned coral after reading them correctly.
+         - Child B: newer reader, story theme friendship (no interest entered). Read 1 story, 7 lines, in about 22 minutes.
+           Found it challenging but understood the colours, finished the story, chose not to read a second.
+         - 158 words read in total; the app agreed with the moderator on 88% (92% child A, 75% child B).
+           It caught 4 of the 5 real misreadings. All 3 stories were written by Claude, none fell back.
+         - Takeaway: children can use StoryWeave on their own and understand the colours. Most scoring errors
+           share one cause, the start of the line, which is the next thing to fix.
+         - Fixes from testing: Scores (could fail on some databases; repair migration). Articulation (errors counted
+           against mastery; rules restored, 293 tests pass). Dictionary (lookup now only after scoring).
+           Microphone (double-tap started two recordings; "Starting" guard on the button).
+         - Ran out of time for: finer-grained scoring from the Whisper API instead of Azure Speech. -->
+    <div class="grain"></div>
+    <div class="content">
+        <div class="head" style="margin-bottom:44px">
+            <span class="pill tag reveal">Final product · Testing</span>
+            <h2 class="reveal" style="--d:1">What we <em>found</em></h2>
+        </div>
+        <div class="grid-3" style="gap:40px">
+            <div class="card stat-card reveal pop" style="--d:2"><div class="stat" style="color:var(--coral)">88%</div>
+                <div class="stat-label">of 158 words matched the moderator</div></div>
+            <div class="card stat-card reveal pop" style="--d:3"><div class="stat" style="color:var(--violet)">4/5</div>
+                <div class="stat-label">Real misreadings caught</div></div>
+            <div class="card stat-card reveal pop" style="--d:4"><div class="stat" style="color:var(--sky)">3/3</div>
+                <div class="stat-label">Stories written by Claude</div></div>
+        </div>
+        <p class="big-statement reveal" style="--d:5; font-size:48px; margin-top:48px; color:var(--ink)">Most scoring errors share one cause: <span class="pill hl peach">the start of the line</span>.</p>
+        <div class="row reveal" style="--d:6; margin-top:40px">
+            <span class="subtitle" style="font-size:20px">Fixed after testing →</span>
+            <span class="pill chip">Scores</span><span class="pill chip">Articulation</span>
+            <span class="pill chip">Dictionary</span><span class="pill chip">Microphone</span>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     14. FUTURE WORK
      ============================================= -->
 <section class="slide" style="--g1: rgba(160,108,232,.14); --g2: rgba(196,217,78,.2)">
     <!-- Speaker notes:
-         - Also before launch: restore the articulation code lost in a merge; apply latest migrations to Neon;
-           moderated usability sessions with children and caregivers.
-         - Also later: pause / try again for the child; a cue other than colour; telling decoding errors from
-           articulation (e.g. a lisp); better interest-matching and a larger vocabulary; a phrase blocklist
-           (a word list can't block a bad phrase built from allowed words); try Claude Haiku 5.5, measured before/after. -->
+         - Line-start false alarms are the main scoring error found in the child sessions.
+         - Also before launch: apply latest migrations to Neon.
+         - Also later: record repeats and added words; sound-level (phoneme) diagnosis and telling decoding errors from
+           articulation (e.g. a lisp); finer scoring from the Whisper API; better interest-matching and a larger vocabulary;
+           a phrase blocklist (a word list can't block a bad phrase built from allowed words); frontend tests (Vitest);
+           try Claude Haiku 5.5, measured before/after. -->
     <div class="grain"></div>
     <span class="float dot yellow" style="left:1720px; top:100px"></span>
     <span class="float coral" style="left:1500px; top:80px; --r:10deg; --bd:-2s">next</span>
@@ -794,7 +877,7 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
                     <span class="pill chip">Real accounts, parental consent, HTTPS</span>
                     <span class="pill chip">Children's privacy (COPPA)</span>
                     <span class="pill chip">Check the login token on every route</span>
-                    <span class="pill chip">Score a real child's recording</span>
+                    <span class="pill chip">Fix line-start false alarms</span>
                 </div>
                 <div class="todo" style="margin-top:24px">Hosting target: who uses it first, where it runs, and when</div>
             </div>
@@ -802,9 +885,9 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
                 <h3>Future iterations</h3>
                 <div class="list">
                     <span class="pill chip mint">Placement story to set a starting level</span>
-                    <span class="pill chip sky">Sound-level (phoneme) diagnosis</span>
-                    <span class="pill chip lavender">Classroom view for teachers</span>
-                    <span class="pill chip yellow">Frontend tests (Vitest)</span>
+                    <span class="pill chip sky">Pause and try-again for the child</span>
+                    <span class="pill chip lavender">A cue other than colour</span>
+                    <span class="pill chip yellow">Classroom view for teachers</span>
                 </div>
             </div>
         </div>
@@ -812,7 +895,42 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
 </section>
 
 <!-- =============================================
-     13. CLOSING
+     15. FINAL PRODUCT: DEMO
+     ============================================= -->
+<section class="slide" style="--g1: rgba(139,180,247,.2); --g2: rgba(242,209,96,.2)">
+    <!-- Speaker notes:
+         - Reading: tap the mic, read one line, feedback after the line. "Hear the Sentence" unlocks only after trying.
+         - Stories: Claude Haiku 4.5 writes each one; every word checked, retried up to 3 times, then a pre-written fallback.
+         - Themes: the story picks one of 14 characters, shown as an emoji with a matching CSS background scene.
+         - Dashboard: weekly sessions, patterns in progress, strongest pattern, words to try at home.
+         - Also: tap a word for a Merriam-Webster definition; 4-digit parent and child PINs. -->
+    <div class="grain"></div>
+    <div class="content demo-layout">
+        <div>
+            <span class="pill tag reveal">Final product · Demo</span>
+            <h2 class="reveal" style="--d:1; margin-top:30px">See it <em>work</em></h2>
+            <div class="accent-line reveal" style="--d:2"></div>
+            <p class="reveal" style="--d:3">Read a line. Get feedback. Earn a brand-new story.</p>
+            <div class="row reveal" style="--d:4; margin-top:30px; gap:14px">
+                <span class="pill chip mint">Tap-a-word dictionary</span>
+                <span class="pill chip peach">Parent &amp; child PINs</span>
+            </div>
+        </div>
+        <div class="demo-grid">
+            <figure class="reveal pop" style="--d:2"><div class="frame"><img src="../ReadME_assets/AudioScoring.gif" alt="Words scored mint and coral after reading a line"></div>
+                <figcaption class="pill chip lime">Read-aloud scoring</figcaption></figure>
+            <figure class="reveal pop" style="--d:3"><div class="frame"><img src="../ReadME_assets/StoryGeneration.gif" alt="A story generating after a few seconds"></div>
+                <figcaption class="pill chip yellow">New story in seconds</figcaption></figure>
+            <figure class="reveal pop" style="--d:4"><div class="frame"><img src="../ReadME_assets/ThemeGeneration.gif" alt="Reader background matching the story's character"></div>
+                <figcaption class="pill chip lavender">Themed reader</figcaption></figure>
+            <figure class="reveal pop" style="--d:5"><div class="frame"><img src="../ReadME_assets/ParentDash.gif" alt="Parent dashboard with reading stats and missed words"></div>
+                <figcaption class="pill chip sky">Parent dashboard</figcaption></figure>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     16. CLOSING
      ============================================= -->
 <section class="slide" style="--g1: rgba(242,209,96,.28); --g2: rgba(232,93,78,.14)">
     <div class="grain"></div>
@@ -826,8 +944,8 @@ body.editing [contenteditable="true"]:hover { outline: 2px dashed var(--violet);
         <a class="pill chip yellow reveal" style="--d:2; color:var(--ink); text-decoration:none; font-size:20px" href="https://www.youtube.com/watch?v=N_DEja3cK8o">▶ Watch our commercial</a>
         <div class="grid-3 team" style="margin-top:56px; gap:36px">
             <div class="card reveal" style="--d:3"><h3>Hailey Hudson</h3><p>UI, end-to-end connection, login, characters &amp; themes, dashboard endpoint</p></div>
-            <div class="card reveal" style="--d:4"><h3>Michael Viera</h3><p>Backend scaffold, schema, Azure scoring, Neon setup, dictionary</p></div>
-            <div class="card reveal" style="--d:5"><h3>Shokhina Jalilova</h3><p>Planning, vocabulary, story generation + validator, difficulty engine, PINs</p></div>
+            <div class="card reveal" style="--d:4"><h3>Michael Viera</h3><p>Backend scaffold, schema, Azure scoring, Neon setup, dictionary, PINs</p></div>
+            <div class="card reveal" style="--d:5"><h3>Shokhina Jalilova</h3><p>Planning, vocabulary, story generation + validator, difficulty engine</p></div>
         </div>
         <div class="todo reveal" style="--d:6; margin-top:28px; display:inline-block">Michael and Shokhina confirm their contribution lines</div>
     </div>
