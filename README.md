@@ -21,7 +21,7 @@ We built StoryWeave as a team of three for our one-semester senior project cours
 
 ## Final Presentation
 
-Checkout our final presentation here (insert link later)
+Checkout our final presentation [here](https://mikecoal23.github.io/Story-Weave/)
 
 ## Commercial
 
