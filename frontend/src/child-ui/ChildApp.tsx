@@ -17,6 +17,16 @@ const characterEmoji: Record<string, string> = {
   unicorn: '🦄', robot: '🤖', bear: '🐻', bird: '🐦', bug: '🐞', ship: '⛵', default: '⭐',
 }
 
+const spaceWords = /\b(space|spaceship|sky|planets?|rockets?|aliens?|astronauts?)\b/i
+
+// The AI sometimes says "ship" (the sea) or nothing for a space story, so check the words too
+function pickCharacter(story: Story | null): string {
+  const character = story?.character ?? 'default'
+  if (!story || (character !== 'ship' && character !== 'default')) return character
+  const text = `${story.theme ?? ''} ${story.lines.join(' ')}`
+  return spaceWords.test(text) ? 'rocket' : character
+}
+
 type Props = {
   child: Child
   onSwitchReader: () => void
@@ -68,8 +78,10 @@ function ChildApp({ child, onSwitchReader }: Props) {
       />
     )
 
+  const character = pickCharacter(story)
+
   return (
-    <main className={`screen theme-${story?.character ?? 'default'}`}>
+    <main className={`screen theme-${character}`}>
       <TopBar
         onHome={onSwitchReader}
         current={lineIndex + 1}
@@ -77,7 +89,7 @@ function ChildApp({ child, onSwitchReader }: Props) {
       />
       {/* aria-hidden: decoration only, so screen readers skip it */}
       <span className="reader-character" aria-hidden="true">
-        {characterEmoji[story?.character ?? ''] ?? characterEmoji.default}
+        {characterEmoji[character] ?? characterEmoji.default}
       </span>
       <SentenceReader
         line={story?.lines[lineIndex] ?? ''}
