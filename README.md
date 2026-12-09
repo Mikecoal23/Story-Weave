@@ -58,14 +58,14 @@ Shows weekly progress, the patterns the child is working on in plain language, a
 | Member | Contribution |
 | --- | --- |
 | **Hailey Hudson** ([hhutso](https://github.com/hhutso)) | Created user interface, end-to-end connection, login logic, and character/theme generation  |
-| **Michael Viera** ([Mikecoal23](https://github.com/Mikecoal23)) | TODO |
-| **Shokhina Jalilova** ([shokhinaj](https://github.com/shokhinaj)) | TODO |
+| **Michael Viera** ([Mikecoal23](https://github.com/Mikecoal23)) | Backend scaffold, schema, Azure scoring, Neon setup, dictionary, PINs |
+| **Shokhina Jalilova** ([shokhinaj](https://github.com/shokhinaj)) | Planning, vocabulary, story generation + validator, difficulty engine |
 
 ## How to Run this Project
 
 ### Requirements:
 - [Python 3.12+](https://www.python.org/downloads/)
-- UV
+- UV (0.12.23+)
 - [Node.js 22.12+](https://nodejs.org/en/download)
 - [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)
 - FFmpeg
@@ -108,9 +108,15 @@ Then add your keys to `backend/.env`:
 | Setting | Needed for | Without it |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Claude writing stories | You always get a pre-written story |
-| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Scoring a read line | The audio route returns 502 |
-| `MERRIAM_WEBSTER_API_KEY`| Word Definitions | Definitions on words will not show, no audio for individual words |
-| `PIN_ENCRYPTION_KEY` | Pins | Pins will not work |
+| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Scoring a read line | The audio route returns 503 |
+| `MERRIAM_WEBSTER_API_KEY`| Word Definitions | Definitions on words will not show, returns 502 |
+| `PIN_ENCRYPTION_KEY` | Pins | If running for multiple users using same database, keys should be the same. |
+
+To generate the `PIN_ENCRYPTION KEY` run the following command in `backend/`:
+
+```bash
+uv run python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
 
 ### 4. Load the vocabulary and demo data
 
@@ -140,8 +146,19 @@ npm run dev
 
 Open `http://localhost:5173` and you are all set!
 
+### 6. Login
+
+First, create a new account, as seen below:
+
+![Creating an Account Involves Name, PIN Number, Email, and Consent Box](ReadME_assets/CreateAccount.gif)
+
+After creating an account, returning users can login:
+
+![Returning Users can Login with Existing Email](ReadME_assets/Login.gif)
+
 ## Future Work
 - Placement using grade level and an intro story to determine base reading level
 - Let children pause and have a try again option
 - Add a cue other than colours, record repeats, and added words
-- Accounts, consent, and https before actual deployment 
+- Better recognition of line's first words, phoneme-level scoring for articulation
+- Server-side consent record, account deletion, real login security before deployment
