@@ -58,8 +58,8 @@ Shows weekly progress, the patterns the child is working on in plain language, a
 | Member | Contribution |
 | --- | --- |
 | **Hailey Hudson** ([hhutso](https://github.com/hhutso)) | Created user interface, end-to-end connection, login logic, and character/theme generation  |
-| **Michael Viera** ([Mikecoal23](https://github.com/Mikecoal23)) | TODO |
-| **Shokhina Jalilova** ([shokhinaj](https://github.com/shokhinaj)) | TODO |
+| **Michael Viera** ([Mikecoal23](https://github.com/Mikecoal23)) | Backend scaffold, schema, Azure scoring, Neon setup, dictionary, PINs |
+| **Shokhina Jalilova** ([shokhinaj](https://github.com/shokhinaj)) | Planning, vocabulary, story generation + validator, difficulty engine |
 
 ## How to Run this Project
 
