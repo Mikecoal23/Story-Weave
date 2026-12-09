@@ -47,10 +47,17 @@ def test_line_audio_response_always_includes_status() -> None:
                     "expected_word": "read",
                     "recognized_word": "read",
                     "status": "mastered",
+                    "error_classification": None,
                 }
             ]
         },
     }
+
+
+def test_line_audio_response_can_say_no_speech_was_heard() -> None:
+    response = LineAudioResponse(status="no_speech")
+
+    assert response.model_dump() == {"status": "no_speech", "result": None}
 
 
 def test_line_audio_response_rejects_unknown_status() -> None:

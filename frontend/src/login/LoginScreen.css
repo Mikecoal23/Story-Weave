@@ -144,6 +144,19 @@
   outline-offset: 1px;
 }
 
+/* Consent box and notice, Create account only */
+.login-consent {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  font-weight: 480;
+}
+
+.login-notice {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
 .login-error {
   margin: 0;
   min-height: 1.5em;

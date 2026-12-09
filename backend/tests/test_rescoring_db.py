@@ -6,13 +6,16 @@ skips, loudly, when none is running.
 """
 
 from collections.abc import Generator
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from support import throwaway_schema
 
 from app.models import (
+    ArticulationFlag,
     Caregiver,
     Child,
     PhonicsMastery,
@@ -41,6 +44,7 @@ TABLES = [
     StoryLine.__table__,
     ReadingSession.__table__,
     ReadingAttempt.__table__,
+    ArticulationFlag.__table__,
 ]
 
 # blend_bl twice (blue, black), blend_cl once (clock), final_blend_mp once (lamp); "The",
@@ -207,3 +211,172 @@ def test_a_word_missed_and_then_read_right_is_no_longer_a_practice_word(db: Sess
 
     process_line_score(db, reading.id, line.id, score("clock", "mastered"))
     assert "clock" not in build_dashboard(db, reading.child_id).try_at_home
+
+
+# --- Articulation flags and re-recording -------------------------------------------------
+# A flag says "this child can't say this pattern yet", so a wrong read of a flagged pattern is
+# saved (and labelled `articulation`) but not counted. Taking an earlier read back must undo
+# exactly what that read counted. In these tests every row gets the same database time (one
+# transaction), so a flag made "later" is given an explicit `created_at`.
+
+LATER = datetime.now(UTC) + timedelta(hours=1)
+
+
+def flag_pattern(
+    db: Session, reading: ReadingSession, code: str, created_at: datetime | None = None
+) -> ArticulationFlag:
+    pattern_id = db.scalar(
+        select(PhonicsPattern.phonics_pattern_id).where(PhonicsPattern.code == code)
+    )
+    extra = {} if created_at is None else {"created_at": created_at}
+    flag = ArticulationFlag(
+        child_id=reading.child_id, phonics_pattern_id=pattern_id, note="test flag", **extra
+    )
+    db.add(flag)
+    db.flush()
+    return flag
+
+
+def add_mastery(
+    db: Session,
+    reading: ReadingSession,
+    code: str,
+    correct: int,
+    attempts: int,
+    last_practised_at: datetime | None = None,
+) -> PhonicsMastery:
+    """A mastery row from an earlier day, so a wrong take-back shows as a changed count."""
+    pattern_id = db.scalar(
+        select(PhonicsPattern.phonics_pattern_id).where(PhonicsPattern.code == code)
+    )
+    row = PhonicsMastery(
+        child_id=reading.child_id,
+        phonics_pattern_id=pattern_id,
+        mastery_score=correct / attempts,
+        attempts_count=attempts,
+        correct_count=correct,
+        last_practised_at=last_practised_at,
+    )
+    db.add(row)
+    db.flush()
+    return row
+
+
+def test_a_flagged_miss_is_not_counted_and_is_labelled_articulation(db: Session) -> None:
+    reading, (line,) = start_reading(db, "ship")
+    flag_pattern(db, reading, "digraph_sh")
+
+    result = process_line_score(db, reading.id, line.id, score("ship", "missed"))
+
+    assert mastery_by_code(db, reading) == {}  # nothing counted, and no empty row made
+    assert result.words[0].error_classification == "articulation"
+    assert attempt_count(db, reading) == 1  # the read itself is still saved
+
+
+def test_re_recording_a_flagged_miss_does_not_take_back_a_count_it_never_added(
+    db: Session,
+) -> None:
+    reading, (line,) = start_reading(db, "ship")
+    flag_pattern(db, reading, "digraph_sh")
+    add_mastery(db, reading, "digraph_sh", correct=1, attempts=1)  # read on an earlier day
+
+    process_line_score(db, reading.id, line.id, score("ship", "missed"))
+    process_line_score(db, reading.id, line.id, score("ship", "missed"))
+
+    assert mastery_by_code(db, reading)["digraph_sh"] == (1, 1, 1.0)  # still the earlier day's
+
+
+def test_a_flag_added_between_recordings_takes_back_the_count_the_first_read_added(
+    db: Session,
+) -> None:
+    reading, (line,) = start_reading(db, "ship")
+    process_line_score(db, reading.id, line.id, score("ship", "missed"))  # no flag yet: counted
+    assert mastery_by_code(db, reading)["digraph_sh"] == (0, 1, 0.0)
+    flag_pattern(db, reading, "digraph_sh", created_at=LATER)
+
+    result = process_line_score(db, reading.id, line.id, score("ship", "missed"))
+
+    # The first read's count is taken back, and the flagged re-read adds nothing.
+    assert mastery_by_code(db, reading) == {"digraph_sh": (0, 0, 0.0)}
+    assert result.words[0].error_classification == "articulation"
+
+
+def test_a_flagged_word_with_two_patterns_still_counts_its_other_pattern(db: Session) -> None:
+    # "shake" is digraph_sh and silent_e_a; only digraph_sh is flagged.
+    reading, (line,) = start_reading(db, "shake")
+    flag_pattern(db, reading, "digraph_sh")
+
+    result = process_line_score(db, reading.id, line.id, score("shake", "missed"))
+    assert mastery_by_code(db, reading) == {"silent_e_a": (0, 1, 0.0)}
+    assert result.words[0].error_classification == "articulation"
+
+    # Re-recorded correctly: the flagged pattern was never counted, so only silent_e_a is
+    # taken back; then a correct read counts for both, flagged pattern included.
+    correct = process_line_score(db, reading.id, line.id, score("shake", "mastered"))
+    assert mastery_by_code(db, reading) == {
+        "digraph_sh": (1, 1, 1.0),
+        "silent_e_a": (1, 1, 1.0),
+    }
+    assert correct.words[0].error_classification is None
+
+
+def test_a_flag_added_after_a_flagged_read_does_not_hide_a_count_that_was_added(
+    db: Session,
+) -> None:
+    reading, (line,) = start_reading(db, "shake")
+    flag_pattern(db, reading, "digraph_sh")
+    process_line_score(db, reading.id, line.id, score("shake", "missed"))  # counts silent_e_a
+    flag_pattern(db, reading, "silent_e_a", created_at=LATER)  # flagged only after that read
+
+    process_line_score(db, reading.id, line.id, score("shake", "missed"))
+
+    # silent_e_a's count from the first read is taken back (it was flagged too late to be
+    # skipped), and the second read skips both patterns. digraph_sh never got a row.
+    assert mastery_by_code(db, reading) == {"silent_e_a": (0, 0, 0.0)}
+
+
+def test_a_skipped_pattern_keeps_its_old_last_practised_time(db: Session) -> None:
+    reading, (line,) = start_reading(db, "ship")
+    flag_pattern(db, reading, "digraph_sh")
+    earlier = datetime(2026, 1, 1, tzinfo=UTC)
+    row = add_mastery(db, reading, "digraph_sh", 1, 1, last_practised_at=earlier)
+
+    process_line_score(db, reading.id, line.id, score("ship", "missed"))
+
+    assert row.last_practised_at == earlier  # "last time a word of this pattern was counted"
+
+
+def test_known_limit_a_flag_removed_between_recordings_takes_back_one_count_too_many(
+    db: Session,
+) -> None:
+    # Pins a known limitation, not a wanted result. The first read was skipped because of
+    # the flag. Once the flag row is deleted, nothing says which pattern it skipped, so the
+    # re-record takes back one count that was never added. The right answer would be (1, 2);
+    # this gives (0, 1). Nothing in the app deletes flags (only a manual edit can).
+    reading, (line,) = start_reading(db, "ship")
+    flag = flag_pattern(db, reading, "digraph_sh")
+    add_mastery(db, reading, "digraph_sh", correct=1, attempts=1)
+    process_line_score(db, reading.id, line.id, score("ship", "missed"))
+    db.delete(flag)
+    db.flush()
+
+    process_line_score(db, reading.id, line.id, score("ship", "missed"))
+
+    assert mastery_by_code(db, reading)["digraph_sh"] == (0, 1, 0.0)
+
+
+def test_the_database_rejects_an_unknown_error_classification(db: Session) -> None:
+    reading, (line,) = start_reading(db, "ship")
+
+    with pytest.raises(IntegrityError), db.begin_nested():
+        db.add(
+            ReadingAttempt(
+                reading_session_id=reading.id,
+                story_line_id=line.id,
+                word_index=1,
+                expected_word="ship",
+                result_status="shaky",
+                error_classification="bogus",
+            )
+        )
+        db.flush()

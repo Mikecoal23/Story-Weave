@@ -12,6 +12,8 @@ function LoginScreen({ onSuccess, loadError }: Props) {
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const [pin, setPin] = useState('')
+  const [agreed, setAgreed] = useState(false) // consent box on Create account; the browser won't submit without it
   const [error, setError] = useState('')
   // Wiring check: can the frontend reach the backend's GET /health?
   const [backend, setBackend] = useState<'checking' | 'ok' | 'down'>('checking')
@@ -26,7 +28,13 @@ function LoginScreen({ onSuccess, loadError }: Props) {
     e.preventDefault()
     try {
       if (mode === 'login') await login(email)
-      else await createAccount(name, email)
+      else {
+        if (!/^\d{4}$/.test(pin)) {
+          setError('Parent PIN must be exactly 4 digits')
+          return
+        }
+        await createAccount(name, email, pin)
+      }
     } catch (err) {
       // request() errors start with the status code, e.g. "404 Not Found"
       const text = String(err)
@@ -42,6 +50,8 @@ function LoginScreen({ onSuccess, loadError }: Props) {
   function switchMode() {
     setMode(mode === 'login' ? 'signup' : 'login')
     setError('')
+    setPin('')
+    setAgreed(false)
   }
 
   return (
@@ -67,6 +77,21 @@ function LoginScreen({ onSuccess, loadError }: Props) {
             />
           </label>
         )}
+        {mode === 'signup' && (
+          <label className="login-label">
+            Parent PIN (4 digits)
+            <input
+              className="login-input"
+              type="password"
+              inputMode="numeric"
+              pattern="[0-9]{4}"
+              maxLength={4}
+              required
+              value={pin}
+              onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+            />
+          </label>
+        )}
         <label className="login-label">
           Email
           <input
@@ -77,6 +102,19 @@ function LoginScreen({ onSuccess, loadError }: Props) {
             onChange={(e) => setEmail(e.target.value)}
           />
         </label>
+        {mode === 'signup' && (
+          <label className="login-consent">
+            <input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            I'm a parent or guardian and I agree to the notice below.
+          </label>
+        )}
+        {mode === 'signup' && (
+          <p className="login-notice">
+            <strong>Before you start.</strong> When your child reads aloud, the recording is sent to Microsoft
+            Azure to be scored, and StoryWeave doesn't keep it. StoryWeave is a class project and isn't ready for
+            real families yet.
+          </p>
+        )}
         <p className="login-error">{error || loadError}</p>
         <button type="submit" className="login-btn">
           {mode === 'login' ? 'Log in' : 'Create account'}
